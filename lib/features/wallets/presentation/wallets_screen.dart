@@ -211,6 +211,7 @@ class _WalletRowTile extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
+                  flex: 3,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -223,7 +224,8 @@ class _WalletRowTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Flexible(
+                Expanded(
+                  flex: 2,
                   child: AmountText(
                     amount,
                     textAlign: TextAlign.end,

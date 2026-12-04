@@ -29,6 +29,15 @@ final class LastWalletStore {
       return;
     }
   }
+
+  /// Xóa ví nhớ gần nhất (dùng sau khi khôi phục DB mới để tránh trỏ vào id cũ).
+  Future<void> clear() async {
+    try {
+      await _store.remove(kLastWalletId);
+    } on Exception {
+      return;
+    }
+  }
 }
 
 final lastWalletStoreProvider = Provider<LastWalletStore>(

@@ -5,6 +5,7 @@ import 'package:vi_xanh_app/core/result.dart';
 import 'package:vi_xanh_app/services/backup_service.dart';
 import 'package:vi_xanh_app/services/app_info_service.dart';
 import 'package:vi_xanh_app/services/bank_listener_service.dart';
+import 'package:vi_xanh_app/services/file_picker_service.dart';
 import 'package:vi_xanh_app/services/key_value_store.dart';
 import 'package:vi_xanh_app/services/share_service.dart';
 
@@ -45,10 +46,17 @@ final class FakeKeyValueStore extends InMemoryKeyValueStore {
 
 /// [result] quyết định sao lưu thành công hay lỗi; [exports] đếm số lần gọi.
 final class FakeBackupService implements BackupService {
-  FakeBackupService({this.result = const Err(UnexpectedFailure('fake'))});
+  FakeBackupService({
+    this.result = const Err(UnexpectedFailure('fake')),
+    this.inspectResult = const Ok(BackupSummary(walletCount: 1, transactionCount: 0)),
+    this.restoreResult = const Ok(null),
+  });
 
   Result<File> result;
+  Result<BackupSummary> inspectResult;
+  Result<void> restoreResult;
   int exports = 0;
+  final restored = <String>[];
 
   @override
   Future<Result<File>> exportBackup() async {
@@ -57,7 +65,33 @@ final class FakeBackupService implements BackupService {
   }
 
   @override
-  Future<Result<void>> restoreFrom(File file) async => const Err(UnexpectedFailure('fake'));
+  Future<Result<BackupSummary>> inspectBackup(File file) async => inspectResult;
+
+  @override
+  Future<Result<void>> restoreFrom(File file) async {
+    restored.add(file.path);
+    return restoreResult;
+  }
+}
+
+final class FakeFilePickerService implements FilePickerService {
+  FakeFilePickerService({
+    this.result = const Ok(null),
+    this.saveResult = const Ok(true),
+  });
+
+  Result<File?> result;
+  Result<bool> saveResult;
+  final saved = <String>[];
+
+  @override
+  Future<Result<File?>> pickBackupFile() async => result;
+
+  @override
+  Future<Result<bool>> saveBackupFile(File sourceFile, {required String fileName}) async {
+    saved.add(fileName);
+    return saveResult;
+  }
 }
 
 final class FakeBankListenerService implements BankListenerService {

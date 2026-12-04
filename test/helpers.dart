@@ -15,6 +15,7 @@ import 'package:vi_xanh_app/services/app_info_service.dart';
 import 'package:vi_xanh_app/services/auth_service.dart';
 import 'package:vi_xanh_app/services/backup_service.dart';
 import 'package:vi_xanh_app/services/bank_listener_service.dart';
+import 'package:vi_xanh_app/services/file_picker_service.dart';
 import 'package:vi_xanh_app/services/key_value_store.dart';
 import 'package:vi_xanh_app/services/notification_service.dart';
 import 'package:vi_xanh_app/services/share_service.dart';
@@ -39,6 +40,7 @@ List<Override> testOverrides({
   Clock? clock,
   BackupService? backup,
   ShareService? share,
+  FilePickerService? filePicker,
 }) {
   final kv = store ?? FakeKeyValueStore();
   final settings = SettingsRepository(kv)..load();
@@ -53,6 +55,7 @@ List<Override> testOverrides({
     authServiceProvider.overrideWithValue(const GuestAuthService()),
     syncServiceProvider.overrideWithValue(const DisabledSyncService()),
     shareServiceProvider.overrideWithValue(share ?? FakeShareService()),
+    filePickerServiceProvider.overrideWithValue(filePicker ?? FakeFilePickerService()),
     appInfoServiceProvider.overrideWithValue(const FakeAppInfoService()),
   ];
 }

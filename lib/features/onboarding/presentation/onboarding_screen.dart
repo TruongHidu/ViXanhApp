@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
+import '../../backup/presentation/backup_notifier.dart';
+import '../../backup/presentation/widgets/restore_flow.dart';
 import 'setup_notifier.dart';
 import 'setup_view.dart';
 import 'widgets/onboarding_illustration.dart';
@@ -79,6 +81,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   onSkip: () => _goToPage(_lastPage),
                   onBack: () => _goToPage(_page - 1),
                   onStart: _startSetup,
+                  restoring: ref.watch(backupProvider.select((s) => s.restoring)),
+                  onRestore: () => runRestoreFlow(context, ref, completeOnboarding: true),
                 ),
         ),
       ),
@@ -95,6 +99,8 @@ class _IntroPager extends StatelessWidget {
     required this.onSkip,
     required this.onBack,
     required this.onStart,
+    required this.restoring,
+    required this.onRestore,
   });
 
   final PageController controller;
@@ -104,6 +110,8 @@ class _IntroPager extends StatelessWidget {
   final VoidCallback onSkip;
   final VoidCallback onBack;
   final VoidCallback onStart;
+  final bool restoring;
+  final VoidCallback onRestore;
 
   @override
   Widget build(BuildContext context) {
@@ -163,14 +171,28 @@ class _IntroPager extends StatelessWidget {
             AppSpacing.screenGutter,
             0,
             AppSpacing.screenGutter,
-            AppSpacing.lg,
+            AppSpacing.md,
           ),
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: isLast ? onStart : onNext,
-              child: Text(isLast ? l10n.onboardingStart : l10n.onboardingNext),
-            ),
+          child: Column(
+            children: [
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: restoring ? null : (isLast ? onStart : onNext),
+                  child: Text(isLast ? l10n.onboardingStart : l10n.onboardingNext),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              TextButton(
+                onPressed: restoring ? null : onRestore,
+                child: restoring
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l10n.onboardingRestoreBackup),
+              ),
+            ],
           ),
         ),
       ],

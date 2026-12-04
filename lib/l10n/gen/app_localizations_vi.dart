@@ -920,5 +920,53 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accountBackupFailed => 'Không sao lưu được. Vui lòng thử lại.';
 
   @override
+  String get accountBackupSheetTitle => 'Chọn cách sao lưu';
+
+  @override
+  String get accountBackupSaveToDevice => 'Lưu vào máy';
+
+  @override
+  String get accountBackupSaveToDeviceSubtitle => 'Lưu vào thư mục Tải xuống hoặc thư mục tùy chọn';
+
+  @override
+  String get accountBackupShare => 'Chia sẻ';
+
+  @override
+  String get accountBackupShareSubtitle => 'Gửi lên Drive, Zalo, Telegram hoặc email';
+
+  @override
+  String get accountBackupSavedToDevice => 'Đã lưu bản sao lưu vào máy';
+
+  @override
+  String get accountRestore => 'Khôi phục dữ liệu';
+
+  @override
+  String get accountRestoreConfirmTitle => 'Khôi phục dữ liệu?';
+
+  @override
+  String accountRestoreConfirmBody(int wallets, int transactions) {
+    return 'Bản sao lưu có $wallets ví và $transactions giao dịch. Toàn bộ dữ liệu hiện tại trên máy sẽ bị thay thế.';
+  }
+
+  @override
+  String get accountRestoreConfirmAction => 'Khôi phục';
+
+  @override
+  String get accountRestoreDone => 'Đã khôi phục dữ liệu thành công';
+
+  @override
+  String get accountRestoreInvalidFile => 'Tệp không phải bản sao lưu hợp lệ của Ví Xanh.';
+
+  @override
+  String get accountRestoreNewerVersion =>
+      'Bản sao lưu được tạo từ phiên bản Ví Xanh mới hơn. Hãy cập nhật app trước.';
+
+  @override
+  String get accountRestoreFailed => 'Không khôi phục được dữ liệu. Vui lòng thử lại.';
+
+  @override
+  String get onboardingRestoreBackup => 'Khôi phục từ bản sao lưu';
+
+  @override
   String get accountVersion => 'Phiên bản';
 }

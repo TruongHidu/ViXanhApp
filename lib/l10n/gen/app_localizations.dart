@@ -1576,6 +1576,96 @@ abstract class AppLocalizations {
   /// **'Không sao lưu được. Vui lòng thử lại.'**
   String get accountBackupFailed;
 
+  /// Tiêu đề bottom sheet chọn nơi lưu bản sao lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn cách sao lưu'**
+  String get accountBackupSheetTitle;
+
+  /// Lựa chọn lưu file sao lưu trực tiếp vào thư mục trên máy
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu vào máy'**
+  String get accountBackupSaveToDevice;
+
+  /// Mô tả lựa chọn lưu vào máy
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu vào thư mục Tải xuống hoặc thư mục tùy chọn'**
+  String get accountBackupSaveToDeviceSubtitle;
+
+  /// Lựa chọn chia sẻ file sao lưu qua ứng dụng khác
+  ///
+  /// In vi, this message translates to:
+  /// **'Chia sẻ'**
+  String get accountBackupShare;
+
+  /// Mô tả lựa chọn chia sẻ
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi lên Drive, Zalo, Telegram hoặc email'**
+  String get accountBackupShareSubtitle;
+
+  /// Snackbar khi lưu file sao lưu vào máy thành công
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu bản sao lưu vào máy'**
+  String get accountBackupSavedToDevice;
+
+  /// Dòng nhập lại dữ liệu từ file sao lưu
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục dữ liệu'**
+  String get accountRestore;
+
+  /// Tiêu đề hộp thoại xác nhận khôi phục
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục dữ liệu?'**
+  String get accountRestoreConfirmTitle;
+
+  /// Nội dung cảnh báo ghi đè trước khi khôi phục
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản sao lưu có {wallets} ví và {transactions} giao dịch. Toàn bộ dữ liệu hiện tại trên máy sẽ bị thay thế.'**
+  String accountRestoreConfirmBody(int wallets, int transactions);
+
+  /// Nút xác nhận khôi phục trong hộp thoại
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục'**
+  String get accountRestoreConfirmAction;
+
+  /// Snackbar khi khôi phục xong
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã khôi phục dữ liệu thành công'**
+  String get accountRestoreDone;
+
+  /// Snackbar khi tệp chọn không hợp lệ hoặc bị hỏng
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp không phải bản sao lưu hợp lệ của Ví Xanh.'**
+  String get accountRestoreInvalidFile;
+
+  /// Snackbar khi schema bản sao lưu mới hơn app hiện tại
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản sao lưu được tạo từ phiên bản Ví Xanh mới hơn. Hãy cập nhật app trước.'**
+  String get accountRestoreNewerVersion;
+
+  /// Snackbar khi khôi phục thất bại
+  ///
+  /// In vi, this message translates to:
+  /// **'Không khôi phục được dữ liệu. Vui lòng thử lại.'**
+  String get accountRestoreFailed;
+
+  /// Nút khôi phục bản sao lưu ngay trên màn chào mừng
+  ///
+  /// In vi, this message translates to:
+  /// **'Khôi phục từ bản sao lưu'**
+  String get onboardingRestoreBackup;
+
   /// Dòng phiên bản app
   ///
   /// In vi, this message translates to:

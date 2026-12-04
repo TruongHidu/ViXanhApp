@@ -1298,6 +1298,74 @@
   "@accountBackupFailed": {
     "description": "Snackbar khi sao lưu lỗi"
   },
+  "accountBackupSheetTitle": "Chọn cách sao lưu",
+  "@accountBackupSheetTitle": {
+    "description": "Tiêu đề bottom sheet chọn nơi lưu bản sao lưu"
+  },
+  "accountBackupSaveToDevice": "Lưu vào máy",
+  "@accountBackupSaveToDevice": {
+    "description": "Lựa chọn lưu file sao lưu trực tiếp vào thư mục trên máy"
+  },
+  "accountBackupSaveToDeviceSubtitle": "Lưu vào thư mục Tải xuống hoặc thư mục tùy chọn",
+  "@accountBackupSaveToDeviceSubtitle": {
+    "description": "Mô tả lựa chọn lưu vào máy"
+  },
+  "accountBackupShare": "Chia sẻ",
+  "@accountBackupShare": {
+    "description": "Lựa chọn chia sẻ file sao lưu qua ứng dụng khác"
+  },
+  "accountBackupShareSubtitle": "Gửi lên Drive, Zalo, Telegram hoặc email",
+  "@accountBackupShareSubtitle": {
+    "description": "Mô tả lựa chọn chia sẻ"
+  },
+  "accountBackupSavedToDevice": "Đã lưu bản sao lưu vào máy",
+  "@accountBackupSavedToDevice": {
+    "description": "Snackbar khi lưu file sao lưu vào máy thành công"
+  },
+  "accountRestore": "Khôi phục dữ liệu",
+  "@accountRestore": {
+    "description": "Dòng nhập lại dữ liệu từ file sao lưu"
+  },
+  "accountRestoreConfirmTitle": "Khôi phục dữ liệu?",
+  "@accountRestoreConfirmTitle": {
+    "description": "Tiêu đề hộp thoại xác nhận khôi phục"
+  },
+  "accountRestoreConfirmBody": "Bản sao lưu có {wallets} ví và {transactions} giao dịch. Toàn bộ dữ liệu hiện tại trên máy sẽ bị thay thế.",
+  "@accountRestoreConfirmBody": {
+    "description": "Nội dung cảnh báo ghi đè trước khi khôi phục",
+    "placeholders": {
+      "wallets": {
+        "type": "int"
+      },
+      "transactions": {
+        "type": "int"
+      }
+    }
+  },
+  "accountRestoreConfirmAction": "Khôi phục",
+  "@accountRestoreConfirmAction": {
+    "description": "Nút xác nhận khôi phục trong hộp thoại"
+  },
+  "accountRestoreDone": "Đã khôi phục dữ liệu thành công",
+  "@accountRestoreDone": {
+    "description": "Snackbar khi khôi phục xong"
+  },
+  "accountRestoreInvalidFile": "Tệp không phải bản sao lưu hợp lệ của Ví Xanh.",
+  "@accountRestoreInvalidFile": {
+    "description": "Snackbar khi tệp chọn không hợp lệ hoặc bị hỏng"
+  },
+  "accountRestoreNewerVersion": "Bản sao lưu được tạo từ phiên bản Ví Xanh mới hơn. Hãy cập nhật app trước.",
+  "@accountRestoreNewerVersion": {
+    "description": "Snackbar khi schema bản sao lưu mới hơn app hiện tại"
+  },
+  "accountRestoreFailed": "Không khôi phục được dữ liệu. Vui lòng thử lại.",
+  "@accountRestoreFailed": {
+    "description": "Snackbar khi khôi phục thất bại"
+  },
+  "onboardingRestoreBackup": "Khôi phục từ bản sao lưu",
+  "@onboardingRestoreBackup": {
+    "description": "Nút khôi phục bản sao lưu ngay trên màn chào mừng"
+  },
   "accountVersion": "Phiên bản",
   "@accountVersion": {
     "description": "Dòng phiên bản app"

@@ -11,6 +11,7 @@ import '../../../services/app_info_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../backup/presentation/backup_notifier.dart';
+import '../../backup/presentation/widgets/restore_flow.dart';
 import '../../wallets/data/wallet_repository.dart';
 import 'settings_notifier.dart';
 
@@ -329,10 +330,11 @@ class _LinkRow extends StatelessWidget {
             children: [
               ExcludeSemantics(child: _RowIcon(icon)),
               const SizedBox(width: AppSpacing.md),
-              Expanded(child: Text(label, style: theme.textTheme.bodyLarge)),
+              Expanded(flex: 3, child: Text(label, style: theme.textTheme.bodyLarge)),
               if (value != null) ...[
                 const SizedBox(width: AppSpacing.sm),
-                Flexible(
+                Expanded(
+                  flex: 2,
                   child: Text(
                     value!,
                     textAlign: TextAlign.end,
@@ -583,8 +585,8 @@ class _DataGroup extends ConsumerWidget {
           icon: Icons.cloud_upload_outlined,
           label: l10n.accountBackup,
           value: last == null ? l10n.accountBackupNever : _backupTimeLabel(context, last, now),
-          chevron: !backup.running,
-          trailing: backup.running
+          chevron: !backup.backingUp,
+          trailing: backup.backingUp
               ? const Padding(
                   padding: EdgeInsets.only(left: AppSpacing.sm),
                   child: SizedBox.square(
@@ -595,6 +597,21 @@ class _DataGroup extends ConsumerWidget {
               : null,
           onTap: backup.running ? null : () => _backup(context, ref),
         ),
+        _LinkRow(
+          icon: Icons.cloud_download_outlined,
+          label: l10n.accountRestore,
+          chevron: !backup.restoring,
+          trailing: backup.restoring
+              ? const Padding(
+                  padding: EdgeInsets.only(left: AppSpacing.sm),
+                  child: SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2.5),
+                  ),
+                )
+              : null,
+          onTap: backup.running ? null : () => runRestoreFlow(context, ref),
+        ),
       ],
     );
   }
@@ -602,12 +619,71 @@ class _DataGroup extends ConsumerWidget {
   Future<void> _backup(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
-    final result = await ref.read(backupProvider.notifier).backupNow();
-    messenger.showSnackBar(
-      SnackBar(content: Text(result.isOk ? l10n.accountBackupDone : l10n.accountBackupFailed)),
+    final method = await showModalBottomSheet<_BackupMethod>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screenGutter,
+                  0,
+                  AppSpacing.screenGutter,
+                  AppSpacing.sm,
+                ),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.accountBackupSheetTitle,
+                    style: Theme.of(sheetContext).textTheme.titleMedium,
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const _RowIcon(Icons.download_rounded),
+                title: Text(l10n.accountBackupSaveToDevice),
+                subtitle: Text(l10n.accountBackupSaveToDeviceSubtitle),
+                onTap: () => Navigator.of(sheetContext).pop(_BackupMethod.saveToDevice),
+              ),
+              ListTile(
+                leading: const _RowIcon(Icons.share_outlined),
+                title: Text(l10n.accountBackupShare),
+                subtitle: Text(l10n.accountBackupShareSubtitle),
+                onTap: () => Navigator.of(sheetContext).pop(_BackupMethod.share),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
+    if (method == null) return;
+
+    switch (method) {
+      case _BackupMethod.saveToDevice:
+        final result = await ref.read(backupProvider.notifier).backupToDevice();
+        switch (result) {
+          case Ok(value: true):
+            messenger.showSnackBar(SnackBar(content: Text(l10n.accountBackupSavedToDevice)));
+          case Ok(value: false):
+            break;
+          case Err():
+            messenger.showSnackBar(SnackBar(content: Text(l10n.accountBackupFailed)));
+        }
+      case _BackupMethod.share:
+        final result = await ref.read(backupProvider.notifier).backupNow();
+        messenger.showSnackBar(
+          SnackBar(content: Text(result.isOk ? l10n.accountBackupDone : l10n.accountBackupFailed)),
+        );
+    }
   }
 }
+
+enum _BackupMethod { saveToDevice, share }
 
 // ---------------------------------------------------------------- Khác
 

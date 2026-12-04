@@ -59,17 +59,34 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       (editingId: widget.transactionId, initialType: widget.initialType);
 
   final _note = TextEditingController();
+  final _noteFocus = FocusNode();
   bool _noteLoaded = false;
+  bool _noteFocused = false;
 
   AddTransactionNotifier get _notifier => ref.read(addTransactionProvider(_args).notifier);
 
   @override
+  void initState() {
+    super.initState();
+    _noteFocus.addListener(_onNoteFocusChanged);
+  }
+
+  void _onNoteFocusChanged() {
+    if (_noteFocused == _noteFocus.hasFocus) return;
+    setState(() => _noteFocused = _noteFocus.hasFocus);
+  }
+
+  @override
   void dispose() {
+    _noteFocus
+      ..removeListener(_onNoteFocusChanged)
+      ..dispose();
     _note.dispose();
     super.dispose();
   }
 
   Future<void> _save({required bool keepOpen}) async {
+    _noteFocus.unfocus();
     final state = ref.read(addTransactionProvider(_args)).value;
     if (state == null) return;
     final messenger = ScaffoldMessenger.of(context);
@@ -120,6 +137,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   };
 
   Future<void> _pickDateTime(DateTime current) async {
+    _noteFocus.unfocus();
     final local = current.toLocal();
     final now = ref.read(clockProvider).now();
     final date = await showDatePicker(
@@ -146,6 +164,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       _note.text = state.note;
       _noteLoaded = true;
     }
+
+    final hideKeypad = _noteFocused || MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return Scaffold(
       body: SafeArea(
@@ -177,6 +197,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 AsyncData(:final value) => _Form(
                   state: value,
                   noteController: _note,
+                  noteFocusNode: _noteFocus,
                   notifier: _notifier,
                   onPickDateTime: () => _pickDateTime(value.occurredAt),
                 ),
@@ -189,7 +210,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 _ => const SizedBox.shrink(),
               },
             ),
-            if (state != null)
+            if (state != null && !hideKeypad)
               AmountKeypad(
                 saving: state.saving,
                 onDigit: _notifier.pressDigit,
@@ -212,12 +233,14 @@ class _Form extends ConsumerWidget {
   const _Form({
     required this.state,
     required this.noteController,
+    required this.noteFocusNode,
     required this.notifier,
     required this.onPickDateTime,
   });
 
   final AddTransactionState state;
   final TextEditingController noteController;
+  final FocusNode noteFocusNode;
   final AddTransactionNotifier notifier;
   final VoidCallback onPickDateTime;
 
@@ -230,78 +253,105 @@ class _Form extends ConsumerWidget {
     WalletRow? wallet(WalletId? id) => wallets.where((w) => w.id == id).firstOrNull;
     final labels = dateLabelsOf(context, ref.watch(clockProvider));
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenGutter,
-        0,
-        AppSpacing.screenGutter,
-        AppSpacing.md,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _TypeTabs(selected: state.type, onSelect: notifier.setType),
-          const SizedBox(height: AppSpacing.sm),
-          _AmountDisplay(amount: state.amount, type: state.type),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            alignment: WrapAlignment.center,
-            children: [
-              for (final v in _quickAmounts)
-                _QuickChip(
-                  label: '${v ~/ 1000}k',
-                  semantics: l10n.txnQuickAmount(formatMoney(Money(v))),
-                  onTap: () => notifier.quickAmount(v),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          if (state.isTransfer)
-            _TransferWallets(
-              from: wallet(state.walletId),
-              to: wallet(state.toWalletId),
-              onPickFrom: () async {
-                final id = await showWalletPicker(context, selected: state.walletId);
-                if (id != null) notifier.pickWallet(id);
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: noteFocusNode.unfocus,
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenGutter,
+          0,
+          AppSpacing.screenGutter,
+          AppSpacing.md,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _TypeTabs(
+              selected: state.type,
+              onSelect: (type) {
+                noteFocusNode.unfocus();
+                notifier.setType(type);
               },
-              onPickTo: () async {
-                final id = await showWalletPicker(context, selected: state.toWalletId);
-                if (id != null) notifier.pickToWallet(id);
-              },
-              onSwap: notifier.swapWallets,
-            )
-          else
-            _CategoryStrip(
-              type: _categoryType(state.type),
-              selected: state.categoryId,
-              onPick: notifier.pickCategory,
             ),
-          const SizedBox(height: AppSpacing.md),
-          _DetailsCard(
-            children: [
-              if (!state.isTransfer)
-                _DetailRow(
-                  icon: Icons.account_balance_wallet_outlined,
-                  label: l10n.txnFieldWallet,
-                  value: wallet(state.walletId)?.name ?? l10n.txnNoWallet,
-                  onTap: () async {
-                    final id = await showWalletPicker(context, selected: state.walletId);
-                    if (id != null) notifier.pickWallet(id);
-                  },
-                ),
-              _DetailRow(
-                icon: Icons.schedule_rounded,
-                label: l10n.txnFieldTime,
-                value: l10n.txnDateTime(
-                  labels.dayLabel(state.occurredAt),
-                  labels.timeLabel(state.occurredAt),
-                ),
-                onTap: onPickDateTime,
+            const SizedBox(height: AppSpacing.sm),
+            _AmountDisplay(amount: state.amount, type: state.type),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              alignment: WrapAlignment.center,
+              children: [
+                for (final v in _quickAmounts)
+                  _QuickChip(
+                    label: '${v ~/ 1000}k',
+                    semantics: l10n.txnQuickAmount(formatMoney(Money(v))),
+                    onTap: () {
+                      noteFocusNode.unfocus();
+                      notifier.quickAmount(v);
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (state.isTransfer)
+              _TransferWallets(
+                from: wallet(state.walletId),
+                to: wallet(state.toWalletId),
+                onPickFrom: () async {
+                  noteFocusNode.unfocus();
+                  final id = await showWalletPicker(context, selected: state.walletId);
+                  if (id != null) notifier.pickWallet(id);
+                },
+                onPickTo: () async {
+                  noteFocusNode.unfocus();
+                  final id = await showWalletPicker(context, selected: state.toWalletId);
+                  if (id != null) notifier.pickToWallet(id);
+                },
+                onSwap: () {
+                  noteFocusNode.unfocus();
+                  notifier.swapWallets();
+                },
+              )
+            else
+              _CategoryStrip(
+                type: _categoryType(state.type),
+                selected: state.categoryId,
+                onPick: (id) {
+                  noteFocusNode.unfocus();
+                  notifier.pickCategory(id);
+                },
               ),
-              _NoteRow(controller: noteController, onChanged: notifier.setNote),
-            ],
-          ),
-        ],
+            const SizedBox(height: AppSpacing.md),
+            _DetailsCard(
+              children: [
+                if (!state.isTransfer)
+                  _DetailRow(
+                    icon: Icons.account_balance_wallet_outlined,
+                    label: l10n.txnFieldWallet,
+                    value: wallet(state.walletId)?.name ?? l10n.txnNoWallet,
+                    onTap: () async {
+                      noteFocusNode.unfocus();
+                      final id = await showWalletPicker(context, selected: state.walletId);
+                      if (id != null) notifier.pickWallet(id);
+                    },
+                  ),
+                _DetailRow(
+                  icon: Icons.schedule_rounded,
+                  label: l10n.txnFieldTime,
+                  value: l10n.txnDateTime(
+                    labels.dayLabel(state.occurredAt),
+                    labels.timeLabel(state.occurredAt),
+                  ),
+                  onTap: onPickDateTime,
+                ),
+                _NoteRow(
+                  controller: noteController,
+                  focusNode: noteFocusNode,
+                  onChanged: notifier.setNote,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -784,15 +834,12 @@ class _DetailRow extends StatelessWidget {
             children: [
               Icon(icon, size: 22, color: colors.textSecondary),
               const SizedBox(width: AppSpacing.md),
-              Flexible(
-                child: Text(
-                  label,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
-                ),
+              Text(
+                label,
+                style: theme.textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                flex: 2,
                 child: Text(
                   value,
                   textAlign: TextAlign.end,
@@ -809,9 +856,14 @@ class _DetailRow extends StatelessWidget {
 }
 
 class _NoteRow extends StatelessWidget {
-  const _NoteRow({required this.controller, required this.onChanged});
+  const _NoteRow({
+    required this.controller,
+    required this.focusNode,
+    required this.onChanged,
+  });
 
   final TextEditingController controller;
+  final FocusNode focusNode;
   final ValueChanged<String> onChanged;
 
   @override
@@ -827,7 +879,10 @@ class _NoteRow extends StatelessWidget {
           Expanded(
             child: TextField(
               controller: controller,
+              focusNode: focusNode,
               onChanged: onChanged,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => focusNode.unfocus(),
               maxLength: TransactionRepository.maxNoteLength,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(

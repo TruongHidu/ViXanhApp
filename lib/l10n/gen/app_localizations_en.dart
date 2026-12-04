@@ -930,5 +930,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountBackupFailed => 'Couldn\'t back up. Please try again.';
 
   @override
+  String get accountBackupSheetTitle => 'Choose backup method';
+
+  @override
+  String get accountBackupSaveToDevice => 'Save to device';
+
+  @override
+  String get accountBackupSaveToDeviceSubtitle => 'Save to Downloads or a folder on your device';
+
+  @override
+  String get accountBackupShare => 'Share';
+
+  @override
+  String get accountBackupShareSubtitle => 'Send to Drive, a chat app, or email';
+
+  @override
+  String get accountBackupSavedToDevice => 'Backup saved to device';
+
+  @override
+  String get accountRestore => 'Restore data';
+
+  @override
+  String get accountRestoreConfirmTitle => 'Restore data?';
+
+  @override
+  String accountRestoreConfirmBody(int wallets, int transactions) {
+    String _temp0 = intl.Intl.pluralLogic(
+      wallets,
+      locale: localeName,
+      other: '$wallets wallets',
+      one: '1 wallet',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      transactions,
+      locale: localeName,
+      other: '$transactions transactions',
+      one: '1 transaction',
+    );
+    return 'This backup contains $_temp0 and $_temp1. All current data on this device will be replaced.';
+  }
+
+  @override
+  String get accountRestoreConfirmAction => 'Restore';
+
+  @override
+  String get accountRestoreDone => 'Data restored successfully';
+
+  @override
+  String get accountRestoreInvalidFile => 'This file is not a valid Ví Xanh backup.';
+
+  @override
+  String get accountRestoreNewerVersion =>
+      'This backup was created by a newer version of Ví Xanh. Please update the app first.';
+
+  @override
+  String get accountRestoreFailed => 'Couldn\'t restore data. Please try again.';
+
+  @override
+  String get onboardingRestoreBackup => 'Restore from backup';
+
+  @override
   String get accountVersion => 'Version';
 }
