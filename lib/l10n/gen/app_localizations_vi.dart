@@ -969,4 +969,127 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get accountVersion => 'Phiên bản';
+
+  @override
+  String get accountPrivacyPolicy => 'Chính sách bảo mật';
+
+  @override
+  String get accountPrivacyPolicyBody =>
+      'Ví Xanh lưu toàn bộ dữ liệu ví, giao dịch và ghi chú 100% cục bộ trên thiết bị của bạn.\n\n• Không yêu cầu tài khoản, không thu thập dữ liệu cá nhân.\n• Không quảng cáo, không theo dõi, không chia sẻ dữ liệu với bên thứ ba.\n• Quyền Internet chỉ dùng để tải tỷ giá tham khảo công khai khi bạn đổi đơn vị tiền tệ (không gửi kèm dữ liệu cá nhân).\n• Tệp sao lưu (.sqlite) do bạn tự lưu giữ và toàn quyền kiểm soát.';
+
+  @override
+  String get accountCurrency => 'Đơn vị tiền tệ';
+
+  @override
+  String get accountCurrencyNote =>
+      'Khi đổi đơn vị tiền tệ, bạn có thể quy đổi toàn bộ số tiền hiện có theo tỷ giá hoặc chỉ đổi ký hiệu.';
+
+  @override
+  String currencySwitchTitle(String currency) {
+    return 'Chuyển sang $currency?';
+  }
+
+  @override
+  String get currencySwitchRateLabel => 'Tỷ giá quy đổi';
+
+  @override
+  String currencySwitchRatePrefix(String base) {
+    return '1 $base =';
+  }
+
+  @override
+  String get currencySwitchFetching => 'Đang cập nhật tỷ giá mới nhất…';
+
+  @override
+  String get currencySwitchLiveRate => 'Đã cập nhật tỷ giá mới nhất (đã lưu dùng offline)';
+
+  @override
+  String currencySwitchCachedRate(String date) {
+    return 'Đang dùng tỷ giá đã lưu ngày $date';
+  }
+
+  @override
+  String get currencySwitchBundledRate => 'Đang dùng tỷ giá tham khảo mặc định (offline)';
+
+  @override
+  String currencySwitchPreview(String fromAmount, String toAmount) {
+    return 'Ví dụ: $fromAmount → $toAmount';
+  }
+
+  @override
+  String get currencySwitchInvalidRate => 'Vui lòng nhập tỷ giá lớn hơn 0';
+
+  @override
+  String get currencySwitchConvert => 'Quy đổi & đổi đơn vị';
+
+  @override
+  String get currencySwitchSymbolOnly => 'Chỉ đổi ký hiệu';
+
+  @override
+  String currencySwitchConverted(String currency) {
+    return 'Đã quy đổi dữ liệu sang $currency';
+  }
+
+  @override
+  String get currencySwitchFailed => 'Không thể quy đổi dữ liệu. Vui lòng thử lại.';
+
+  @override
+  String get keypadDecimal => 'Dấu thập phân';
+
+  @override
+  String get catAnUong => 'Ăn uống';
+
+  @override
+  String get catDiChuyen => 'Di chuyển';
+
+  @override
+  String get catNhaCua => 'Nhà cửa';
+
+  @override
+  String get catHoaDon => 'Hóa đơn';
+
+  @override
+  String get catMuaSam => 'Mua sắm';
+
+  @override
+  String get catGiaiTri => 'Giải trí';
+
+  @override
+  String get catSucKhoe => 'Sức khỏe';
+
+  @override
+  String get catGiaoDuc => 'Giáo dục';
+
+  @override
+  String get catKhacChi => 'Khác';
+
+  @override
+  String get catLuong => 'Lương';
+
+  @override
+  String get catThuong => 'Thưởng';
+
+  @override
+  String get catBanHang => 'Bán hàng';
+
+  @override
+  String get catLaiTietKiem => 'Lãi tiết kiệm';
+
+  @override
+  String get catKhacThu => 'Khác';
+
+  @override
+  String get catCaPhe => 'Cà phê';
+
+  @override
+  String get catDiCho => 'Đi chợ';
+
+  @override
+  String get catDien => 'Điện';
+
+  @override
+  String get catNuoc => 'Nước';
+
+  @override
+  String get catInternet => 'Internet';
 }

@@ -28,8 +28,9 @@ final class SpendingBar {
   final bool highlighted;
 }
 
-/// Biểu đồ cột chi 7 ngày theo thiết kế: cột bo tròn 24px, chạm một cột để xem số tiền.
-/// Mỗi cột là một nút có nhãn đầy đủ cho trình đọc màn hình.
+/// Biểu đồ cột chi 7 ngày: cột bo tròn 24px, chạm một cột để hiện bong bóng số tiền
+/// (chạm lại để ẩn). Bong bóng nằm trên dải rộng toàn biểu đồ và tự căn theo cột đang chọn
+/// nên không bao giờ bị cắt chữ ở cột đầu/cuối.
 class SpendingChart extends StatefulWidget {
   const SpendingChart({required this.bars, super.key});
 
@@ -40,97 +41,122 @@ class SpendingChart extends StatefulWidget {
 }
 
 class _SpendingChartState extends State<SpendingChart> {
-  /// Mặc định chọn cột cuối (hôm nay).
+  /// Mặc định không chọn cột nào — chỉ hiện số tiền khi người dùng chạm vào cột.
   int? _selected;
 
   static const _plotHeight = 120.0;
   static const _minBar = 6.0;
+  static const _calloutHeight = 32.0;
+
+  void _toggle(int index) => setState(() => _selected = _selected == index ? null : index);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.appColors;
     final bars = widget.bars;
-    final selected = _selected ?? bars.length - 1;
+    final selected = _selected != null && _selected! < bars.length ? _selected : null;
     final max = bars.fold<int>(0, (m, b) => b.amount > m ? b.amount : m);
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    final alignX = selected == null || bars.length <= 1
+        ? 0.0
+        : -1.0 + 2.0 * (selected / (bars.length - 1));
+    final selectedBar = selected != null ? bars[selected] : null;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (i, bar) in bars.indexed)
-          Expanded(
-            child: Semantics(
-              button: true,
-              selected: i == selected,
-              label: bar.semanticLabel,
-              excludeSemantics: true,
-              onTap: () => setState(() => _selected = i),
-              child: InkWell(
-                onTap: () => setState(() => _selected = i),
-                borderRadius: const BorderRadius.all(AppRadius.button),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Bong bóng số tiền chỉ hiện ở cột đang chọn; các cột khác giữ chỗ cho thẳng hàng.
-                      Visibility(
-                        visible: i == selected,
-                        maintainSize: true,
-                        maintainAnimation: true,
-                        maintainState: true,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: ShapeDecoration(
-                            color: theme.colorScheme.inverseSurface,
-                            shape: const StadiumBorder(),
-                          ),
-                          child: Text(
-                            bar.amountText,
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.visible,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onInverseSurface,
+        SizedBox(
+          height: _calloutHeight,
+          child: AnimatedOpacity(
+            opacity: selectedBar != null ? 1 : 0,
+            duration: const Duration(milliseconds: 160),
+            child: AnimatedAlign(
+              alignment: Alignment(alignX, 0),
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              child: selectedBar == null
+                  ? const SizedBox.shrink()
+                  : Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                      decoration: ShapeDecoration(
+                        color: theme.colorScheme.inverseSurface,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Text(
+                        '${selectedBar.label} · ${selectedBar.amountText}',
+                        maxLines: 1,
+                        softWrap: false,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.onInverseSurface,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final (i, bar) in bars.indexed)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: i == selected,
+                  label: bar.semanticLabel,
+                  excludeSemantics: true,
+                  onTap: () => _toggle(i),
+                  child: InkWell(
+                    onTap: () => _toggle(i),
+                    borderRadius: const BorderRadius.all(AppRadius.button),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            height: _plotHeight,
+                            child: Align(
+                              alignment: Alignment.bottomCenter,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                width: 24,
+                                height: max == 0
+                                    ? _minBar
+                                    : (_minBar + (_plotHeight - _minBar) * bar.amount / max),
+                                decoration: BoxDecoration(
+                                  color: (selected != null ? i == selected : bar.highlighted)
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.primaryContainer,
+                                  borderRadius: const BorderRadius.all(Radius.circular(12)),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      SizedBox(
-                        height: _plotHeight,
-                        child: Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Container(
-                            width: 24,
-                            height: max == 0
-                                ? _minBar
-                                : (_minBar + (_plotHeight - _minBar) * bar.amount / max),
-                            decoration: BoxDecoration(
-                              color: i == selected
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.primaryContainer,
-                              borderRadius: const BorderRadius.all(Radius.circular(12)),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            bar.label,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: (selected != null ? i == selected : bar.highlighted)
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                              color: (selected != null ? i == selected : bar.highlighted)
+                                  ? theme.colorScheme.onSurface
+                                  : colors.textSecondary,
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        bar.label,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontWeight: bar.highlighted ? FontWeight.w600 : FontWeight.w400,
-                          color: bar.highlighted
-                              ? theme.colorScheme.onSurface
-                              : colors.textSecondary,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
+          ],
+        ),
       ],
     );
   }

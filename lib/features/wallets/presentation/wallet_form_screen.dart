@@ -7,6 +7,7 @@ import '../../../core/result.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../../theme/tokens.dart';
 import '../../../theme/widgets/thousands_input_formatter.dart';
+import '../../settings/presentation/settings_notifier.dart';
 import '../data/wallet_repository.dart';
 import 'wallet_form_notifier.dart';
 import 'wallet_type_ui.dart';
@@ -39,8 +40,9 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
   }
 
   void _fill(WalletFormState s) {
+    final currency = ref.read(activeCurrencyProvider);
     _name.text = s.name;
-    _amount.text = s.amount == 0 ? '' : ThousandsInputFormatter.format(s.amount);
+    _amount.text = ThousandsInputFormatter.formatInitial(s.amount, currency);
     _account.text = s.accountLast4;
     _loaded = true;
   }
@@ -100,6 +102,7 @@ class _WalletFormScreenState extends ConsumerState<WalletFormScreen> {
                   onBalanceChanged: _notifier.setAmount,
                   nameController: _name,
                   onNameChanged: _notifier.setName,
+                  currency: ref.watch(activeCurrencyProvider),
                   nameError: value.nameEdited && !value.isNameValid ? l10n.walletNameInvalid : null,
                   accountController: _account,
                   onAccountChanged: _notifier.setAccount,

@@ -20,6 +20,9 @@ class AmountKeypad extends StatelessWidget {
     required this.onSign,
     required this.onBackspace,
     required this.onSave,
+    this.allowDecimal = false,
+    this.decimalLabel = '.',
+    this.onDecimal,
     this.saving = false,
     super.key,
   });
@@ -29,6 +32,11 @@ class AmountKeypad extends StatelessWidget {
   final ValueChanged<String> onSign;
   final VoidCallback onBackspace;
   final VoidCallback onSave;
+
+  /// `true` cho tiền tệ có số thập phân (USD, EUR...): đổi phím "000" thành dấu thập phân.
+  final bool allowDecimal;
+  final String decimalLabel;
+  final VoidCallback? onDecimal;
 
   /// Đang lưu: tắt nút Lưu để không lưu hai lần.
   final bool saving;
@@ -84,7 +92,14 @@ class AmountKeypad extends StatelessWidget {
                         row([digit('7'), digit('8'), digit('9')]),
                         const SizedBox(height: _gap),
                         row([
-                          _Key(label: '000', semantics: l10n.keypadThousand, onTap: onThousand),
+                          if (allowDecimal)
+                            _Key(
+                              label: decimalLabel,
+                              semantics: l10n.keypadDecimal,
+                              onTap: onDecimal ?? () {},
+                            )
+                          else
+                            _Key(label: '000', semantics: l10n.keypadThousand, onTap: onThousand),
                           digit('0'),
                           _Key(
                             icon: Icons.backspace_outlined,

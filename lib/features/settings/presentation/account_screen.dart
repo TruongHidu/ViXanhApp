@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/core_providers.dart';
+import '../../../core/currency.dart';
 import '../../../core/result.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../../routing/routes.dart';
@@ -13,7 +14,9 @@ import '../../../theme/tokens.dart';
 import '../../backup/presentation/backup_notifier.dart';
 import '../../backup/presentation/widgets/restore_flow.dart';
 import '../../wallets/data/wallet_repository.dart';
+import '../data/currency_conversion_service.dart';
 import 'settings_notifier.dart';
+import 'widgets/currency_switch_dialog.dart';
 
 /// Tab Tài khoản: hồ sơ, Quản lý, Giao diện, Dữ liệu (sao lưu), Khác.
 /// Chỉ hiện các mục đã chạy được; ngân sách, bảo mật, thông báo... ẩn cho tới khi có.
@@ -404,6 +407,10 @@ class _AppearanceGroup extends ConsumerWidget {
       ('vi', l10n.languageVi),
       ('en', l10n.languageEn),
     ];
+    final currencyOptions = [
+      for (final c in CurrencyInfo.all) (c.code, '${c.code} (${c.symbol}) · ${c.displayName}'),
+    ];
+    final currentCurrency = CurrencyInfo.of(prefs.currencyCode);
     String labelOf<T>(List<(T, String)> options, T value) =>
         options.firstWhere((o) => o.$1 == value, orElse: () => options.first).$2;
 
@@ -438,6 +445,27 @@ class _AppearanceGroup extends ConsumerWidget {
           },
         ),
         _LinkRow(
+          icon: Icons.payments_outlined,
+          label: l10n.accountCurrency,
+          value: '${currentCurrency.code} (${currentCurrency.symbol})',
+          onTap: () async {
+            final picked = await _pick(
+              context,
+              l10n.accountCurrency,
+              currencyOptions,
+              prefs.currencyCode,
+              note: l10n.accountCurrencyNote,
+            );
+            if (picked == null || picked.$1 == prefs.currencyCode || !context.mounted) return;
+            await _switchCurrency(
+              context,
+              ref,
+              from: currentCurrency,
+              to: CurrencyInfo.of(picked.$1),
+            );
+          },
+        ),
+        _LinkRow(
           icon: Icons.calendar_month_outlined,
           label: l10n.accountMonthStart,
           value: l10n.accountMonthStartValue(prefs.monthStartDay),
@@ -458,11 +486,68 @@ class _AppearanceGroup extends ConsumerWidget {
       ],
     );
   }
+
+  Future<void> _switchCurrency(
+    BuildContext context,
+    WidgetRef ref, {
+    required CurrencyInfo from,
+    required CurrencyInfo to,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final conversion = ref.read(currencyConversionServiceProvider);
+    final prefsNotifier = ref.read(appPreferencesProvider.notifier);
+
+    final hasData = await conversion.hasDataToConvert();
+    if (!context.mounted) return;
+    if (!hasData) {
+      await conversion.updateWalletCurrenciesOnly(to.code);
+      if (context.mounted) await _apply(context, prefsNotifier.setCurrency(to.code));
+      return;
+    }
+
+    final decision = await showCurrencySwitchDialog(context, from: from, to: to);
+    if (decision == null || !context.mounted) return;
+
+    switch (decision) {
+      case SymbolOnly():
+        await conversion.updateWalletCurrenciesOnly(to.code);
+        if (context.mounted) await _apply(context, prefsNotifier.setCurrency(to.code));
+      case ConvertWithRate(:final rateFromTo):
+        final converted = await conversion.convertAll(from: from, to: to, rateFromTo: rateFromTo);
+        if (!context.mounted) return;
+        if (!converted.isOk) {
+          messenger
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(l10n.currencySwitchFailed)));
+          return;
+        }
+        final saved = await prefsNotifier.setCurrency(to.code);
+        if (!context.mounted) return;
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                saved.isOk
+                    ? l10n.currencySwitchConverted('${to.code} (${to.symbol})')
+                    : l10n.settingsSaveFailed,
+              ),
+            ),
+          );
+    }
+  }
 }
 
 /// Bottom sheet chọn một giá trị. Trả về bản ghi bọc giá trị (để phân biệt "chọn null"
 /// với "đóng sheet").
-Future<(T,)?> _pick<T>(BuildContext context, String title, List<(T, String)> options, T current) =>
+Future<(T,)?> _pick<T>(
+  BuildContext context,
+  String title,
+  List<(T, String)> options,
+  T current, {
+  String? note,
+}) =>
     showModalBottomSheet<(T,)>(
       context: context,
       showDragHandle: true,
@@ -484,9 +569,23 @@ Future<(T,)?> _pick<T>(BuildContext context, String title, List<(T, String)> opt
                 AppSpacing.screenGutter,
                 AppSpacing.sm,
               ),
-              child: Semantics(
-                header: true,
-                child: Text(title, style: Theme.of(sheetContext).textTheme.titleMedium),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(title, style: Theme.of(sheetContext).textTheme.titleMedium),
+                  ),
+                  if (note != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      note,
+                      style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
+                        color: sheetContext.appColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
             for (final (i, option) in options.indexed)
@@ -698,12 +797,55 @@ class _OtherGroup extends ConsumerWidget {
       title: l10n.accountGroupOther,
       children: [
         _LinkRow(
+          icon: Icons.privacy_tip_outlined,
+          label: l10n.accountPrivacyPolicy,
+          onTap: () => _showPrivacyPolicy(context),
+        ),
+        _LinkRow(
           icon: Icons.info_outline_rounded,
           label: l10n.accountVersion,
           value: version ?? '…',
           chevron: false,
         ),
       ],
+    );
+  }
+
+  Future<void> _showPrivacyPolicy(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenGutter,
+            0,
+            AppSpacing.screenGutter,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.accountPrivacyPolicy,
+                  style: Theme.of(sheetContext).textTheme.titleMedium,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                l10n.accountPrivacyPolicyBody,
+                style: Theme.of(sheetContext).textTheme.bodyMedium?.copyWith(height: 1.55),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

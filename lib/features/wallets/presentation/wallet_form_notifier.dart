@@ -5,6 +5,7 @@ import '../../../core/enums.dart';
 import '../../../core/failure.dart';
 import '../../../core/ids.dart';
 import '../../../core/result.dart';
+import '../../settings/presentation/settings_notifier.dart';
 import '../data/wallet_repository.dart';
 
 /// Trạng thái bất biến của form Thêm / Sửa ví.
@@ -109,6 +110,7 @@ final class WalletFormNotifier extends AsyncNotifier<WalletFormState> {
         ? await repo.create(
             name: current.name,
             type: current.type!,
+            currency: ref.read(activeCurrencyProvider).code,
             initialBalance: current.initialBalance,
             accountLast4: current.accountLast4,
           )

@@ -18,6 +18,7 @@ import '../../../theme/widgets/swipe_action_tile.dart';
 import '../../../theme/widgets/transaction_tile.dart';
 import '../../../data/daos/categories_dao.dart';
 import '../../categories/data/category_repository.dart';
+import '../../categories/presentation/category_l10n.dart';
 import '../../categories/presentation/widgets/category_picker_sheet.dart';
 import '../../settings/presentation/settings_notifier.dart';
 import '../../wallets/data/wallet_repository.dart';
@@ -276,6 +277,7 @@ class _List extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final labels = dateLabelsOf(context, ref.watch(clockProvider));
+    final currency = ref.watch(activeCurrencyProvider).code;
     const gutter = EdgeInsets.symmetric(horizontal: AppSpacing.screenGutter);
 
     return CustomScrollView(
@@ -314,9 +316,9 @@ class _List extends ConsumerWidget {
               _DayHeader(:final day, :final income, :final expense) => _DayHeaderView(
                 title: labels.groupHeader(day),
                 total: expense > 0
-                    ? formatSigned(Money(expense), TransactionType.expense)
+                    ? formatSigned(Money(expense, currency: currency), TransactionType.expense)
                     : income > 0
-                    ? formatSigned(Money(income), TransactionType.income)
+                    ? formatSigned(Money(income, currency: currency), TransactionType.income)
                     : '',
               ),
               _Row(:final item, :final first, :final last) => _TransactionRow(
@@ -358,6 +360,7 @@ class _Summary extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = context.appColors;
     final totals = ref.watch(periodTotalsProvider).value ?? PeriodTotals.zero;
+    final currency = ref.watch(activeCurrencyProvider).code;
 
     Widget cell(String label, String value, Color color) => Expanded(
       child: Column(
@@ -385,19 +388,19 @@ class _Summary extends ConsumerWidget {
         children: [
           cell(
             l10n.summaryIncome,
-            formatSigned(Money(totals.income), TransactionType.income),
+            formatSigned(Money(totals.income, currency: currency), TransactionType.income),
             colors.incomeText,
           ),
           divider,
           cell(
             l10n.summaryExpense,
-            formatSigned(Money(totals.expense), TransactionType.expense),
+            formatSigned(Money(totals.expense, currency: currency), TransactionType.expense),
             colors.expenseText,
           ),
           divider,
           cell(
             l10n.summaryRemaining,
-            formatMoney(Money(totals.remaining)),
+            formatMoney(Money(totals.remaining, currency: currency)),
             totals.remaining < 0 ? colors.expenseText : theme.colorScheme.onSurface,
           ),
         ],
@@ -415,7 +418,7 @@ class _FilterChips extends ConsumerWidget {
     final filter = ref.watch(transactionsFilterProvider);
     final notifier = ref.read(transactionsFilterProvider.notifier);
     final wallets = ref.watch(activeWalletsProvider).value ?? const [];
-    final categoryName = _categoryName(ref, filter);
+    final categoryName = _categoryName(ref, filter, l10n);
 
     Widget chip(String label, {required bool selected, required VoidCallback onTap}) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
@@ -464,13 +467,13 @@ class _FilterChips extends ConsumerWidget {
     );
   }
 
-  static String? _categoryName(WidgetRef ref, TransactionsFilter filter) {
+  static String? _categoryName(WidgetRef ref, TransactionsFilter filter, AppLocalizations l10n) {
     final id = filter.categoryId;
     if (id == null) return null;
     for (final type in CategoryType.values) {
       for (final node in ref.watch(categoryTreeProvider(type)).value ?? const <CategoryNode>[]) {
         for (final c in [node.category, ...node.children]) {
-          if (c.id == id) return c.name;
+          if (c.id == id) return localizedCategoryName(c, l10n);
         }
       }
     }
@@ -527,6 +530,7 @@ class _TransactionRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final currency = ref.watch(activeCurrencyProvider).code;
     final scheme = Theme.of(context).colorScheme;
     final style = transactionTypeStyle(context, item.type);
     final radius = BorderRadius.vertical(
@@ -564,7 +568,7 @@ class _TransactionRow extends ConsumerWidget {
               avatar: TransactionAvatar(item: item),
               title: item.title(l10n),
               subtitle: item.subtitle(l10n),
-              amount: item.signedAmount(),
+              amount: item.signedAmount(currency: currency),
               amountColor: style.text,
               trailingCaption: labels.timeLabel(item.occurredAt),
               onTap: () => context.push(Routes.transactionDetail(item.id.value)),

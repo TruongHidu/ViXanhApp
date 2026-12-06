@@ -16,6 +16,8 @@ import '../../../theme/tokens.dart';
 import '../../../theme/widgets/category_avatar.dart';
 import '../../../theme/widgets/empty_state.dart';
 import '../../categories/domain/category_icons.dart';
+import '../../categories/presentation/category_l10n.dart';
+import '../../settings/presentation/settings_notifier.dart';
 import '../../transactions/domain/transaction_list_item.dart';
 import '../domain/category_share.dart';
 import 'reports_providers.dart';
@@ -202,11 +204,13 @@ class _BreakdownCard extends ConsumerWidget {
       );
     }
 
-    final totalText = formatMoney(Money(sum));
+    final currency = ref.watch(activeCurrencyProvider).code;
+    final totalText = formatMoney(Money(sum, currency: currency));
     final titleLabel = l10n.reportTotal(selection.type.name);
     final period = periodLabel(selection.period, l10n, labels);
     Color colorOf(CategoryShare s) => s.isOther ? CategoryPalette.fallback : Color(s.color!);
-    String nameOf(CategoryShare s) => s.isOther ? l10n.reportOther : s.name!;
+    String nameOf(CategoryShare s) =>
+        s.isOther ? l10n.reportOther : localizedCategoryNameById(s.categoryId, s.name!, l10n);
     final largeText = MediaQuery.textScalerOf(context).scale(16) >= 24;
     final total = Column(
       mainAxisSize: MainAxisSize.min,
@@ -250,6 +254,7 @@ class _BreakdownCard extends ConsumerWidget {
               name: nameOf(s),
               color: colorOf(s),
               barColor: colors.surfaceAlt,
+              currency: currency,
               onTap: s.isOther
                   ? null
                   : () => context.push(
@@ -274,6 +279,7 @@ class _ShareRow extends StatelessWidget {
     required this.name,
     required this.color,
     required this.barColor,
+    required this.currency,
     required this.onTap,
   });
 
@@ -281,6 +287,7 @@ class _ShareRow extends StatelessWidget {
   final String name;
   final Color color;
   final Color barColor;
+  final String currency;
 
   /// `null` với lát "Khác" (gộp nhiều danh mục, không mở được).
   final VoidCallback? onTap;
@@ -289,7 +296,7 @@ class _ShareRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final amount = formatMoney(Money(share.amount));
+    final amount = formatMoney(Money(share.amount, currency: currency));
     // Chữ hệ thống lớn: số tiền và % xuống dưới thanh thay vì tranh chỗ bên phải.
     final stacked = MediaQuery.textScalerOf(context).scale(16) >= 24;
     final figures = [
@@ -467,8 +474,8 @@ class _SeriesCard extends ConsumerWidget {
                   expense: totals.expense,
                   detail: l10n.reportSeriesDetail(
                     periodLabel(periods[i], l10n, labels),
-                    formatMoney(Money(totals.income)),
-                    formatMoney(Money(totals.expense)),
+                    formatMoney(Money(totals.income, currency: ref.watch(activeCurrencyProvider).code)),
+                    formatMoney(Money(totals.expense, currency: ref.watch(activeCurrencyProvider).code)),
                   ),
                 ),
             ],

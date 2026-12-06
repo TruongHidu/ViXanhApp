@@ -11,6 +11,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../../routing/routes.dart';
 import '../../../theme/tokens.dart';
 import '../../../theme/widgets/transaction_tile.dart';
+import '../../settings/presentation/settings_notifier.dart';
 import '../../transactions/data/transaction_repository.dart';
 import '../../transactions/domain/transaction_list_item.dart';
 import '../../transactions/presentation/transaction_ui.dart';
@@ -40,6 +41,7 @@ class ReportCategoryScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final labels = dateLabelsOf(context, ref.watch(clockProvider));
+    final currency = ref.watch(activeCurrencyProvider).code;
     final items = ref.watch(
       _categoryTransactionsProvider(
         TransactionQuery(range: range, type: type, categoryId: categoryId),
@@ -72,7 +74,7 @@ class ReportCategoryScreen extends ConsumerWidget {
                       avatar: TransactionAvatar(item: item),
                       title: item.title(l10n),
                       subtitle: item.subtitle(l10n),
-                      amount: item.signedAmount(),
+                      amount: item.signedAmount(currency: currency),
                       amountColor: transactionTypeStyle(context, item.type).text,
                       trailingCaption: labels.shortDate(item.occurredAt),
                       onTap: () => context.push(Routes.transactionDetail(item.id.value)),

@@ -11,6 +11,7 @@ import '../../../routing/routes.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../theme/widgets/amount_text.dart';
+import '../../settings/presentation/settings_notifier.dart';
 import '../data/wallet_repository.dart';
 import '../domain/wallet_summary.dart';
 import 'wallet_type_ui.dart';
@@ -25,6 +26,7 @@ class WalletsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final wallets = ref.watch(activeWalletsProvider).value ?? const <WalletRow>[];
     final balances = ref.watch(walletBalancesProvider).value ?? const {};
+    final currency = ref.watch(activeCurrencyProvider).code;
     int balanceOf(WalletRow w) => balances[w.id] ?? w.initialBalance;
 
     return Scaffold(
@@ -42,7 +44,10 @@ class WalletsScreen extends ConsumerWidget {
             child: Text(l10n.walletsTitle, style: theme.textTheme.headlineMedium),
           ),
           const SizedBox(height: AppSpacing.lg),
-          _SummaryCard(summary: WalletSummary.fromBalances(wallets.map(balanceOf))),
+          _SummaryCard(
+            summary: WalletSummary.fromBalances(wallets.map(balanceOf)),
+            currency: currency,
+          ),
           for (final type in WalletType.values)
             if (wallets.where((w) => w.type == type).toList() case final group
                 when group.isNotEmpty) ...[
@@ -68,7 +73,7 @@ class WalletsScreen extends ConsumerWidget {
                   children: [
                     for (final (i, w) in group.indexed) ...[
                       if (i > 0) const Divider(indent: 68),
-                      _WalletRowTile(wallet: w, balance: balanceOf(w)),
+                      _WalletRowTile(wallet: w, balance: balanceOf(w), currency: currency),
                     ],
                   ],
                 ),
@@ -93,9 +98,10 @@ class WalletsScreen extends ConsumerWidget {
 }
 
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.summary});
+  const _SummaryCard({required this.summary, required this.currency});
 
   final WalletSummary summary;
+  final String currency;
 
   @override
   Widget build(BuildContext context) {
@@ -144,11 +150,11 @@ class _SummaryCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          row(l10n.walletsTotalAssets, formatMoney(Money(summary.assets))),
+          row(l10n.walletsTotalAssets, formatMoney(Money(summary.assets, currency: currency))),
           const SizedBox(height: AppSpacing.sm),
           row(
             l10n.walletsDebt,
-            formatMoney(Money(summary.debt)),
+            formatMoney(Money(summary.debt, currency: currency)),
             valueStyle: theme.textTheme.bodyLarge?.copyWith(
               fontWeight: FontWeight.w600,
               color: summary.debt < 0 ? colors.expenseText : null,
@@ -159,7 +165,7 @@ class _SummaryCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           row(
             l10n.walletsNetWorth,
-            formatMoney(Money(summary.netWorth)),
+            formatMoney(Money(summary.netWorth, currency: currency)),
             labelStyle: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             valueStyle: theme.textTheme.headlineMedium?.copyWith(
               fontSize: 26,
@@ -174,17 +180,18 @@ class _SummaryCard extends StatelessWidget {
 }
 
 class _WalletRowTile extends StatelessWidget {
-  const _WalletRowTile({required this.wallet, required this.balance});
+  const _WalletRowTile({required this.wallet, required this.balance, required this.currency});
 
   final WalletRow wallet;
   final int balance;
+  final String currency;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = context.appColors;
-    final amount = formatMoney(Money(balance));
+    final amount = formatMoney(Money(balance, currency: currency));
     final subtitle = wallet.accountMasked ?? wallet.type.hint(l10n);
 
     return Semantics(

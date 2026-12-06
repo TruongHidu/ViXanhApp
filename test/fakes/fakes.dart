@@ -5,6 +5,7 @@ import 'package:vi_xanh_app/core/result.dart';
 import 'package:vi_xanh_app/services/backup_service.dart';
 import 'package:vi_xanh_app/services/app_info_service.dart';
 import 'package:vi_xanh_app/services/bank_listener_service.dart';
+import 'package:vi_xanh_app/services/exchange_rate_service.dart';
 import 'package:vi_xanh_app/services/file_picker_service.dart';
 import 'package:vi_xanh_app/services/key_value_store.dart';
 import 'package:vi_xanh_app/services/share_service.dart';
@@ -123,4 +124,17 @@ final class FakeAppInfoService implements AppInfoService {
 
   @override
   Future<String> version() async => value;
+}
+
+final class FakeExchangeRateService implements ExchangeRateService {
+  FakeExchangeRateService({this.result = const Err(NetworkFailure('offline'))});
+
+  Result<Map<String, double>> result;
+  int calls = 0;
+
+  @override
+  Future<Result<Map<String, double>>> fetchLatestPerUsd() async {
+    calls++;
+    return result;
+  }
 }

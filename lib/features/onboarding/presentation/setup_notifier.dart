@@ -17,6 +17,7 @@ final class SetupState {
   const SetupState({
     this.step = SetupStep.profile,
     this.userName = '',
+    this.currencyCode = AppPreferences.defaultCurrencyCode,
     this.monthStartDay = AppPreferences.defaultMonthStartDay,
     this.walletType,
     this.walletName = '',
@@ -27,6 +28,7 @@ final class SetupState {
 
   final SetupStep step;
   final String userName;
+  final String currencyCode;
   final int monthStartDay;
   final WalletType? walletType;
   final String walletName;
@@ -58,6 +60,7 @@ final class SetupState {
   SetupState copyWith({
     SetupStep? step,
     String? userName,
+    String? currencyCode,
     int? monthStartDay,
     WalletType? walletType,
     String? walletName,
@@ -67,6 +70,7 @@ final class SetupState {
   }) => SetupState(
     step: step ?? this.step,
     userName: userName ?? this.userName,
+    currencyCode: currencyCode ?? this.currencyCode,
     monthStartDay: monthStartDay ?? this.monthStartDay,
     walletType: walletType ?? this.walletType,
     walletName: walletName ?? this.walletName,
@@ -84,10 +88,19 @@ final class SetupNotifier extends Notifier<SetupState> {
   @override
   SetupState build() {
     final prefs = ref.read(appPreferencesProvider);
-    return SetupState(userName: prefs.userName ?? '', monthStartDay: prefs.monthStartDay);
+    return SetupState(
+      userName: prefs.userName ?? '',
+      currencyCode: prefs.currencyCode,
+      monthStartDay: prefs.monthStartDay,
+    );
   }
 
   void setUserName(String name) => state = state.copyWith(userName: name);
+
+  void setCurrency(String code) {
+    if (!AppPreferences.isSupportedCurrency(code) || code == state.currencyCode) return;
+    state = state.copyWith(currencyCode: code, balance: 0);
+  }
 
   /// Ngày bắt đầu tháng xoay vòng trong 1..28.
   void increaseDay() => state = state.copyWith(
@@ -149,12 +162,17 @@ final class SetupNotifier extends Notifier<SetupState> {
       final created = await wallets.create(
         name: state.walletName,
         type: state.walletType!,
+        currency: state.currencyCode,
         initialBalance: state.initialBalance,
       );
       if (created case Err(:final failure)) return Err(failure);
     }
     return ref
         .read(appPreferencesProvider.notifier)
-        .completeSetup(userName: state.userName, monthStartDay: state.monthStartDay);
+        .completeSetup(
+          userName: state.userName,
+          currencyCode: state.currencyCode,
+          monthStartDay: state.monthStartDay,
+        );
   }
 }

@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/currency.dart';
+
 /// Cài đặt của từng máy, cần có trước khung hình đầu tiên.
 @immutable
 final class AppPreferences {
   const AppPreferences({
     this.themeMode = ThemeMode.system,
     this.localeCode,
+    this.currencyCode = defaultCurrencyCode,
     this.onboardingCompleted = false,
     this.monthStartDay = defaultMonthStartDay,
     this.hideBalance = false,
@@ -14,6 +17,10 @@ final class AppPreferences {
 
   /// Mã ngôn ngữ app hỗ trợ; `null` nghĩa là theo ngôn ngữ hệ thống.
   static const supportedLocaleCodes = {'vi', 'en'};
+
+  static const defaultCurrencyCode = 'VND';
+
+  static bool isSupportedCurrency(String? code) => CurrencyInfo.isSupported(code);
 
   static const defaultMonthStartDay = 1;
   static const minMonthStartDay = 1;
@@ -38,6 +45,7 @@ final class AppPreferences {
 
   final ThemeMode themeMode;
   final String? localeCode;
+  final String currencyCode;
   final bool onboardingCompleted;
   final int monthStartDay;
   final bool hideBalance;
@@ -51,6 +59,7 @@ final class AppPreferences {
   AppPreferences copyWith({
     ThemeMode? themeMode,
     Object? localeCode = _keep,
+    String? currencyCode,
     bool? onboardingCompleted,
     int? monthStartDay,
     bool? hideBalance,
@@ -58,6 +67,7 @@ final class AppPreferences {
   }) => AppPreferences(
     themeMode: themeMode ?? this.themeMode,
     localeCode: identical(localeCode, _keep) ? this.localeCode : localeCode as String?,
+    currencyCode: currencyCode ?? this.currencyCode,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
     monthStartDay: monthStartDay ?? this.monthStartDay,
     hideBalance: hideBalance ?? this.hideBalance,
@@ -69,18 +79,26 @@ final class AppPreferences {
       other is AppPreferences &&
       other.themeMode == themeMode &&
       other.localeCode == localeCode &&
+      other.currencyCode == currencyCode &&
       other.onboardingCompleted == onboardingCompleted &&
       other.monthStartDay == monthStartDay &&
       other.hideBalance == hideBalance &&
       other.userName == userName;
 
   @override
-  int get hashCode =>
-      Object.hash(themeMode, localeCode, onboardingCompleted, monthStartDay, hideBalance, userName);
+  int get hashCode => Object.hash(
+    themeMode,
+    localeCode,
+    currencyCode,
+    onboardingCompleted,
+    monthStartDay,
+    hideBalance,
+    userName,
+  );
 
   @override
   String toString() =>
       'AppPreferences(themeMode: $themeMode, localeCode: $localeCode, '
-      'onboardingCompleted: $onboardingCompleted, monthStartDay: $monthStartDay, '
-      'hideBalance: $hideBalance, userName: $userName)';
+      'currencyCode: $currencyCode, onboardingCompleted: $onboardingCompleted, '
+      'monthStartDay: $monthStartDay, hideBalance: $hideBalance, userName: $userName)';
 }

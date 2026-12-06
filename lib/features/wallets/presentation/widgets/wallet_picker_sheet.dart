@@ -7,6 +7,7 @@ import '../../../../core/money.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../../theme/app_colors.dart';
 import '../../../../theme/tokens.dart';
+import '../../../settings/presentation/settings_notifier.dart';
 import '../../data/wallet_repository.dart';
 import '../wallet_type_ui.dart';
 
@@ -30,6 +31,7 @@ class _WalletPickerSheet extends ConsumerWidget {
     final theme = Theme.of(context);
     final wallets = ref.watch(activeWalletsProvider).value ?? const [];
     final balances = ref.watch(walletBalancesProvider).value ?? const {};
+    final currency = ref.watch(activeCurrencyProvider).code;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -62,7 +64,7 @@ class _WalletPickerSheet extends ConsumerWidget {
                   ),
                   title: Text(w.name),
                   subtitle: Text(
-                    formatMoney(Money(balances[w.id] ?? w.initialBalance)),
+                    formatMoney(Money(balances[w.id] ?? w.initialBalance, currency: currency)),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: (balances[w.id] ?? 0) < 0
                           ? context.appColors.expenseText

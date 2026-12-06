@@ -12,6 +12,7 @@ final class SettingsRepository {
 
   static const kThemeMode = 'theme_mode';
   static const kLocale = 'locale';
+  static const kCurrencyCode = 'currency_code';
   static const kOnboardingCompleted = 'onboarding_completed';
   static const kMonthStartDay = 'month_start_day';
   static const kHideBalance = 'hide_balance';
@@ -21,6 +22,7 @@ final class SettingsRepository {
   static const keys = {
     kThemeMode,
     kLocale,
+    kCurrencyCode,
     kOnboardingCompleted,
     kMonthStartDay,
     kHideBalance,
@@ -36,10 +38,14 @@ final class SettingsRepository {
   AppPreferences load() {
     const defaults = AppPreferences();
     final locale = _store.getString(kLocale);
+    final currency = _store.getString(kCurrencyCode);
     final day = _store.getInt(kMonthStartDay);
     _cached = AppPreferences(
       themeMode: ThemeMode.values.asNameMap()[_store.getString(kThemeMode)] ?? defaults.themeMode,
       localeCode: AppPreferences.supportedLocaleCodes.contains(locale) ? locale : null,
+      currencyCode: currency != null && AppPreferences.isSupportedCurrency(currency)
+          ? currency
+          : defaults.currencyCode,
       onboardingCompleted: _store.getBool(kOnboardingCompleted) ?? defaults.onboardingCompleted,
       monthStartDay: day != null && AppPreferences.isValidMonthStartDay(day)
           ? day
@@ -59,6 +65,7 @@ final class SettingsRepository {
       } else {
         await _store.remove(kLocale);
       }
+      await _store.setString(kCurrencyCode, prefs.currencyCode);
       await _store.setBool(kOnboardingCompleted, prefs.onboardingCompleted);
       await _store.setInt(kMonthStartDay, prefs.monthStartDay);
       await _store.setBool(kHideBalance, prefs.hideBalance);

@@ -1369,5 +1369,143 @@
   "accountVersion": "Phiên bản",
   "@accountVersion": {
     "description": "Dòng phiên bản app"
-  }
+  },
+  "accountPrivacyPolicy": "Chính sách bảo mật",
+  "@accountPrivacyPolicy": {
+    "description": "Dòng xem chính sách bảo mật trong mục Khác"
+  },
+  "accountPrivacyPolicyBody": "Ví Xanh lưu toàn bộ dữ liệu ví, giao dịch và ghi chú 100% cục bộ trên thiết bị của bạn.\n\n• Không yêu cầu tài khoản, không thu thập dữ liệu cá nhân.\n• Không quảng cáo, không theo dõi, không chia sẻ dữ liệu với bên thứ ba.\n• Quyền Internet chỉ dùng để tải tỷ giá tham khảo công khai khi bạn đổi đơn vị tiền tệ (không gửi kèm dữ liệu cá nhân).\n• Tệp sao lưu (.sqlite) do bạn tự lưu giữ và toàn quyền kiểm soát.",
+  "@accountPrivacyPolicyBody": {
+    "description": "Nội dung tóm tắt chính sách bảo mật hiển thị trong app"
+  },
+  "accountCurrency": "Đơn vị tiền tệ",
+  "@accountCurrency": {
+    "description": "Dòng chọn đơn vị tiền tệ trong Tài khoản"
+  },
+  "accountCurrencyNote": "Khi đổi đơn vị tiền tệ, bạn có thể quy đổi toàn bộ số tiền hiện có theo tỷ giá hoặc chỉ đổi ký hiệu.",
+  "@accountCurrencyNote": {
+    "description": "Ghi chú khi chọn đơn vị tiền tệ trong Tài khoản"
+  },
+  "currencySwitchTitle": "Chuyển sang {currency}?",
+  "@currencySwitchTitle": {
+    "description": "Tiêu đề hộp thoại quy đổi khi đổi đơn vị tiền tệ",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "currencySwitchRateLabel": "Tỷ giá quy đổi",
+  "@currencySwitchRateLabel": {
+    "description": "Nhãn ô nhập tỷ giá"
+  },
+  "currencySwitchRatePrefix": "1 {base} =",
+  "@currencySwitchRatePrefix": {
+    "description": "Tiền tố hiển thị 1 đơn vị tiền cơ sở",
+    "placeholders": {
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "currencySwitchFetching": "Đang cập nhật tỷ giá mới nhất…",
+  "@currencySwitchFetching": {
+    "description": "Trạng thái đang gọi API tỷ giá"
+  },
+  "currencySwitchLiveRate": "Đã cập nhật tỷ giá mới nhất (đã lưu dùng offline)",
+  "@currencySwitchLiveRate": {
+    "description": "Trạng thái khi vừa tải tỷ giá thành công từ API"
+  },
+  "currencySwitchCachedRate": "Đang dùng tỷ giá đã lưu ngày {date}",
+  "@currencySwitchCachedRate": {
+    "description": "Trạng thái khi offline và dùng tỷ giá đã cache trước đó",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "currencySwitchBundledRate": "Đang dùng tỷ giá tham khảo mặc định (offline)",
+  "@currencySwitchBundledRate": {
+    "description": "Trạng thái khi offline và chưa từng tải tỷ giá online"
+  },
+  "currencySwitchPreview": "Ví dụ: {fromAmount} → {toAmount}",
+  "@currencySwitchPreview": {
+    "description": "Dòng xem trước số tiền sau khi quy đổi",
+    "placeholders": {
+      "fromAmount": {
+        "type": "String"
+      },
+      "toAmount": {
+        "type": "String"
+      }
+    }
+  },
+  "currencySwitchInvalidRate": "Vui lòng nhập tỷ giá lớn hơn 0",
+  "@currencySwitchInvalidRate": {
+    "description": "Lỗi khi người dùng nhập tỷ giá không hợp lệ"
+  },
+  "currencySwitchConvert": "Quy đổi & đổi đơn vị",
+  "@currencySwitchConvert": {
+    "description": "Nút quy đổi toàn bộ số dư và giao dịch theo tỷ giá"
+  },
+  "currencySwitchSymbolOnly": "Chỉ đổi ký hiệu",
+  "@currencySwitchSymbolOnly": {
+    "description": "Nút chỉ đổi đơn vị hiển thị mà giữ nguyên số hiện có"
+  },
+  "currencySwitchConverted": "Đã quy đổi dữ liệu sang {currency}",
+  "@currencySwitchConverted": {
+    "description": "Snackbar khi quy đổi tiền tệ thành công",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "currencySwitchFailed": "Không thể quy đổi dữ liệu. Vui lòng thử lại.",
+  "@currencySwitchFailed": {
+    "description": "Snackbar khi quy đổi tiền tệ thất bại"
+  },
+  "keypadDecimal": "Dấu thập phân",
+  "@keypadDecimal": {
+    "description": "Nhãn trợ năng cho phím dấu thập phân trên bàn phím số"
+  },
+  "catAnUong": "Ăn uống",
+  "@catAnUong": { "description": "Danh mục mặc định: Ăn uống" },
+  "catDiChuyen": "Di chuyển",
+  "@catDiChuyen": { "description": "Danh mục mặc định: Di chuyển" },
+  "catNhaCua": "Nhà cửa",
+  "@catNhaCua": { "description": "Danh mục mặc định: Nhà cửa" },
+  "catHoaDon": "Hóa đơn",
+  "@catHoaDon": { "description": "Danh mục mặc định: Hóa đơn" },
+  "catMuaSam": "Mua sắm",
+  "@catMuaSam": { "description": "Danh mục mặc định: Mua sắm" },
+  "catGiaiTri": "Giải trí",
+  "@catGiaiTri": { "description": "Danh mục mặc định: Giải trí" },
+  "catSucKhoe": "Sức khỏe",
+  "@catSucKhoe": { "description": "Danh mục mặc định: Sức khỏe" },
+  "catGiaoDuc": "Giáo dục",
+  "@catGiaoDuc": { "description": "Danh mục mặc định: Giáo dục" },
+  "catKhacChi": "Khác",
+  "@catKhacChi": { "description": "Danh mục mặc định chi tiêu: Khác" },
+  "catLuong": "Lương",
+  "@catLuong": { "description": "Danh mục mặc định: Lương" },
+  "catThuong": "Thưởng",
+  "@catThuong": { "description": "Danh mục mặc định: Thưởng" },
+  "catBanHang": "Bán hàng",
+  "@catBanHang": { "description": "Danh mục mặc định: Bán hàng" },
+  "catLaiTietKiem": "Lãi tiết kiệm",
+  "@catLaiTietKiem": { "description": "Danh mục mặc định: Lãi tiết kiệm" },
+  "catKhacThu": "Khác",
+  "@catKhacThu": { "description": "Danh mục mặc định thu nhập: Khác" },
+  "catCaPhe": "Cà phê",
+  "@catCaPhe": { "description": "Danh mục con mặc định: Cà phê" },
+  "catDiCho": "Đi chợ",
+  "@catDiCho": { "description": "Danh mục con mặc định: Đi chợ" },
+  "catDien": "Điện",
+  "@catDien": { "description": "Danh mục con mặc định: Điện" },
+  "catNuoc": "Nước",
+  "@catNuoc": { "description": "Danh mục con mặc định: Nước" },
+  "catInternet": "Internet",
+  "@catInternet": { "description": "Danh mục con mặc định: Internet" }
 }

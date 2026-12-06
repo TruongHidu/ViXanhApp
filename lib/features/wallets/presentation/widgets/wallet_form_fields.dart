@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/currency.dart';
 import '../../../../core/enums.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../../theme/tokens.dart';
@@ -21,6 +22,7 @@ class WalletFormFields extends StatelessWidget {
     required this.onBalanceChanged,
     required this.nameController,
     required this.onNameChanged,
+    this.currency = CurrencyInfo.vnd,
     this.nameError,
     this.accountController,
     this.onAccountChanged,
@@ -32,10 +34,11 @@ class WalletFormFields extends StatelessWidget {
   final ValueChanged<WalletType> onPickType;
   final TextEditingController balanceController;
 
-  /// Số tiền đã đọc (≥ 0). Với thẻ tín dụng là số dư nợ.
+  /// Số tiền đã đọc (≥ 0) theo đơn vị `minor`. Với thẻ tín dụng là số dư nợ.
   final ValueChanged<int> onBalanceChanged;
   final TextEditingController nameController;
   final ValueChanged<String> onNameChanged;
+  final CurrencyInfo currency;
   final String? nameError;
 
   /// Có [accountController] thì hiện ô "4 số cuối" cho ví ngân hàng / thẻ tín dụng.
@@ -60,10 +63,15 @@ class WalletFormFields extends StatelessWidget {
             label: current == WalletType.credit ? l10n.walletDebtLabel : l10n.walletBalanceLabel,
             child: TextField(
               controller: balanceController,
-              keyboardType: TextInputType.number,
-              inputFormatters: const [ThousandsInputFormatter()],
-              onChanged: (text) => onBalanceChanged(ThousandsInputFormatter.parse(text)),
-              decoration: const InputDecoration(hintText: '0', suffixText: '₫'),
+              keyboardType: TextInputType.numberWithOptions(decimal: currency.hasDecimals),
+              inputFormatters: [ThousandsInputFormatter.forCurrency(currency)],
+              onChanged: (text) =>
+                  onBalanceChanged(ThousandsInputFormatter.parseForCurrency(text, currency)),
+              decoration: InputDecoration(
+                hintText: '0',
+                prefixText: currency.symbolBefore ? '${currency.symbol} ' : null,
+                suffixText: currency.symbolBefore ? null : currency.symbol,
+              ),
             ),
           ),
           const SizedBox(height: 20),

@@ -3,8 +3,12 @@ import '../money.dart';
 
 /// Nơi DUY NHẤT định dạng số tiền để hiển thị.
 
-/// "1.250.000 ₫"; số âm (ví dụ số dư thẻ tín dụng) là "−1.250.000 ₫".
+/// "1.250.000 ₫" / "$12.50"; số âm là "−1.250.000 ₫" / "−$12.50".
 String formatMoney(Money money) => money.format();
+
+/// Tiện ích định dạng trực tiếp từ `minor` và mã tiền tệ.
+String formatMinor(int minor, {String currency = 'VND'}) =>
+    Money(minor, currency: currency).format();
 
 /// Số tiền một giao dịch kèm dấu theo chiều tiền — không chỉ phân biệt bằng màu:
 /// thu "+1.250.000 ₫", chi "−1.250.000 ₫", chuyển giữa ví không dấu.

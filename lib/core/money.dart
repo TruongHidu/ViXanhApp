@@ -1,7 +1,7 @@
-import 'package:intl/intl.dart';
+import 'currency.dart';
 
-/// Số tiền bất biến, lưu dưới dạng số nguyên đơn vị nhỏ nhất (VND không có
-/// đơn vị lẻ nên `minor` = đồng). Không bao giờ dùng `double` cho tiền.
+/// Số tiền bất biến, lưu dưới dạng số nguyên đơn vị nhỏ nhất (VND: đồng; USD: cent).
+/// Không bao giờ dùng `double` cho tiền.
 final class Money implements Comparable<Money> {
   const Money(this.minor, {this.currency = 'VND'});
 
@@ -25,25 +25,14 @@ final class Money implements Comparable<Money> {
     return other;
   }
 
-  /// "1.250.000 ₫" (khoảng trắng không ngắt U+00A0 trước ₫). Số âm dùng dấu trừ U+2212:
-  /// "−5.000 ₫". Định dạng VND giữ kiểu Việt Nam kể cả khi giao diện là tiếng Anh.
-  String format({String locale = 'vi_VN'}) {
-    final digits = NumberFormat.currency(
-      locale: locale,
-      symbol: _symbol,
-      decimalDigits: 0,
-    ).format(minor.abs());
-    return minor < 0 ? '$minusSign$digits' : digits;
-  }
+  /// Định dạng số tiền theo chuẩn của [currency] (VD: "1.250.000 ₫", "$12.50", "−$5.00").
+  String format() => CurrencyInfo.of(currency).formatMinor(minor);
+
+  /// Chỉ định dạng phần số, không kèm ký hiệu tiền.
+  String formatRaw() => CurrencyInfo.of(currency).formatRaw(minor);
 
   /// Dấu trừ toán học (U+2212), không phải gạch nối.
-  static const minusSign = '−';
-
-  String get _symbol => switch (currency) {
-    'VND' => '₫',
-    'USD' => r'$',
-    _ => currency,
-  };
+  static const minusSign = CurrencyInfo.minusSign;
 
   @override
   int compareTo(Money other) => minor.compareTo(_same(other).minor);

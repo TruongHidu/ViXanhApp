@@ -1671,6 +1671,228 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Phiên bản'**
   String get accountVersion;
+
+  /// Dòng xem chính sách bảo mật trong mục Khác
+  ///
+  /// In vi, this message translates to:
+  /// **'Chính sách bảo mật'**
+  String get accountPrivacyPolicy;
+
+  /// Nội dung tóm tắt chính sách bảo mật hiển thị trong app
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví Xanh lưu toàn bộ dữ liệu ví, giao dịch và ghi chú 100% cục bộ trên thiết bị của bạn.\n\n• Không yêu cầu tài khoản, không thu thập dữ liệu cá nhân.\n• Không quảng cáo, không theo dõi, không chia sẻ dữ liệu với bên thứ ba.\n• Quyền Internet chỉ dùng để tải tỷ giá tham khảo công khai khi bạn đổi đơn vị tiền tệ (không gửi kèm dữ liệu cá nhân).\n• Tệp sao lưu (.sqlite) do bạn tự lưu giữ và toàn quyền kiểm soát.'**
+  String get accountPrivacyPolicyBody;
+
+  /// Dòng chọn đơn vị tiền tệ trong Tài khoản
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn vị tiền tệ'**
+  String get accountCurrency;
+
+  /// Ghi chú khi chọn đơn vị tiền tệ trong Tài khoản
+  ///
+  /// In vi, this message translates to:
+  /// **'Khi đổi đơn vị tiền tệ, bạn có thể quy đổi toàn bộ số tiền hiện có theo tỷ giá hoặc chỉ đổi ký hiệu.'**
+  String get accountCurrencyNote;
+
+  /// Tiêu đề hộp thoại quy đổi khi đổi đơn vị tiền tệ
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển sang {currency}?'**
+  String currencySwitchTitle(String currency);
+
+  /// Nhãn ô nhập tỷ giá
+  ///
+  /// In vi, this message translates to:
+  /// **'Tỷ giá quy đổi'**
+  String get currencySwitchRateLabel;
+
+  /// Tiền tố hiển thị 1 đơn vị tiền cơ sở
+  ///
+  /// In vi, this message translates to:
+  /// **'1 {base} ='**
+  String currencySwitchRatePrefix(String base);
+
+  /// Trạng thái đang gọi API tỷ giá
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang cập nhật tỷ giá mới nhất…'**
+  String get currencySwitchFetching;
+
+  /// Trạng thái khi vừa tải tỷ giá thành công từ API
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã cập nhật tỷ giá mới nhất (đã lưu dùng offline)'**
+  String get currencySwitchLiveRate;
+
+  /// Trạng thái khi offline và dùng tỷ giá đã cache trước đó
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng tỷ giá đã lưu ngày {date}'**
+  String currencySwitchCachedRate(String date);
+
+  /// Trạng thái khi offline và chưa từng tải tỷ giá online
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng tỷ giá tham khảo mặc định (offline)'**
+  String get currencySwitchBundledRate;
+
+  /// Dòng xem trước số tiền sau khi quy đổi
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: {fromAmount} → {toAmount}'**
+  String currencySwitchPreview(String fromAmount, String toAmount);
+
+  /// Lỗi khi người dùng nhập tỷ giá không hợp lệ
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập tỷ giá lớn hơn 0'**
+  String get currencySwitchInvalidRate;
+
+  /// Nút quy đổi toàn bộ số dư và giao dịch theo tỷ giá
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy đổi & đổi đơn vị'**
+  String get currencySwitchConvert;
+
+  /// Nút chỉ đổi đơn vị hiển thị mà giữ nguyên số hiện có
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ đổi ký hiệu'**
+  String get currencySwitchSymbolOnly;
+
+  /// Snackbar khi quy đổi tiền tệ thành công
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã quy đổi dữ liệu sang {currency}'**
+  String currencySwitchConverted(String currency);
+
+  /// Snackbar khi quy đổi tiền tệ thất bại
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thể quy đổi dữ liệu. Vui lòng thử lại.'**
+  String get currencySwitchFailed;
+
+  /// Nhãn trợ năng cho phím dấu thập phân trên bàn phím số
+  ///
+  /// In vi, this message translates to:
+  /// **'Dấu thập phân'**
+  String get keypadDecimal;
+
+  /// Danh mục mặc định: Ăn uống
+  ///
+  /// In vi, this message translates to:
+  /// **'Ăn uống'**
+  String get catAnUong;
+
+  /// Danh mục mặc định: Di chuyển
+  ///
+  /// In vi, this message translates to:
+  /// **'Di chuyển'**
+  String get catDiChuyen;
+
+  /// Danh mục mặc định: Nhà cửa
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhà cửa'**
+  String get catNhaCua;
+
+  /// Danh mục mặc định: Hóa đơn
+  ///
+  /// In vi, this message translates to:
+  /// **'Hóa đơn'**
+  String get catHoaDon;
+
+  /// Danh mục mặc định: Mua sắm
+  ///
+  /// In vi, this message translates to:
+  /// **'Mua sắm'**
+  String get catMuaSam;
+
+  /// Danh mục mặc định: Giải trí
+  ///
+  /// In vi, this message translates to:
+  /// **'Giải trí'**
+  String get catGiaiTri;
+
+  /// Danh mục mặc định: Sức khỏe
+  ///
+  /// In vi, this message translates to:
+  /// **'Sức khỏe'**
+  String get catSucKhoe;
+
+  /// Danh mục mặc định: Giáo dục
+  ///
+  /// In vi, this message translates to:
+  /// **'Giáo dục'**
+  String get catGiaoDuc;
+
+  /// Danh mục mặc định chi tiêu: Khác
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get catKhacChi;
+
+  /// Danh mục mặc định: Lương
+  ///
+  /// In vi, this message translates to:
+  /// **'Lương'**
+  String get catLuong;
+
+  /// Danh mục mặc định: Thưởng
+  ///
+  /// In vi, this message translates to:
+  /// **'Thưởng'**
+  String get catThuong;
+
+  /// Danh mục mặc định: Bán hàng
+  ///
+  /// In vi, this message translates to:
+  /// **'Bán hàng'**
+  String get catBanHang;
+
+  /// Danh mục mặc định: Lãi tiết kiệm
+  ///
+  /// In vi, this message translates to:
+  /// **'Lãi tiết kiệm'**
+  String get catLaiTietKiem;
+
+  /// Danh mục mặc định thu nhập: Khác
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get catKhacThu;
+
+  /// Danh mục con mặc định: Cà phê
+  ///
+  /// In vi, this message translates to:
+  /// **'Cà phê'**
+  String get catCaPhe;
+
+  /// Danh mục con mặc định: Đi chợ
+  ///
+  /// In vi, this message translates to:
+  /// **'Đi chợ'**
+  String get catDiCho;
+
+  /// Danh mục con mặc định: Điện
+  ///
+  /// In vi, this message translates to:
+  /// **'Điện'**
+  String get catDien;
+
+  /// Danh mục con mặc định: Nước
+  ///
+  /// In vi, this message translates to:
+  /// **'Nước'**
+  String get catNuoc;
+
+  /// Danh mục con mặc định: Internet
+  ///
+  /// In vi, this message translates to:
+  /// **'Internet'**
+  String get catInternet;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

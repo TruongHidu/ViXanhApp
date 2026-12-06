@@ -8,22 +8,31 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../theme/widgets/category_avatar.dart';
 import '../../categories/domain/category_icons.dart';
+import '../../categories/presentation/category_l10n.dart';
 import '../domain/transaction_list_item.dart';
 
 /// Cách hiển thị một giao dịch, dùng chung cho danh sách, chi tiết, Tổng quan.
 extension TransactionItemUi on TransactionListItem {
+  /// Tên danh mục đã dịch theo ngôn ngữ app (nếu là danh mục mặc định chưa đổi tên).
+  String? localizedCategory(AppLocalizations l10n) {
+    final name = categoryName;
+    if (name == null) return null;
+    return localizedCategoryNameById(categoryId, name, l10n);
+  }
+
   /// Tên giao dịch nếu có, không thì tên danh mục; chuyển khoản không có tên → "Chuyển khoản".
   String title(AppLocalizations l10n) =>
-      payee ?? categoryName ?? (isTransfer ? l10n.txnTypeTransfer : l10n.txnTypeExpense);
+      payee ?? localizedCategory(l10n) ?? (isTransfer ? l10n.txnTypeTransfer : l10n.txnTypeExpense);
 
   /// "Ăn uống · Tiền mặt"; chuyển khoản "Vietcombank → MoMo".
   String subtitle(AppLocalizations l10n) {
     if (isTransfer) return '$walletName → ${toWalletName ?? ''}';
-    final category = payee != null ? categoryName : null;
+    final category = payee != null ? localizedCategory(l10n) : null;
     return [?category, walletName].join(' · ');
   }
 
-  String signedAmount() => formatSigned(Money(amount), type);
+  String signedAmount({String currency = 'VND'}) =>
+      formatSigned(Money(amount, currency: currency), type);
 
   String sourceLabel(AppLocalizations l10n) => switch (source) {
     TransactionSource.manual => l10n.txnSourceManual,
@@ -87,7 +96,7 @@ class TransactionAvatar extends StatelessWidget {
               : CategoryAvatar(
                   icon: categoryIcon(item.categoryIcon ?? ''),
                   color: Color(item.categoryColor ?? CategoryPalette.fallback.toARGB32()),
-                  semanticLabel: item.categoryName ?? '',
+                  semanticLabel: item.localizedCategory(l10n) ?? '',
                   size: size,
                 ),
           if (!item.isTransfer)

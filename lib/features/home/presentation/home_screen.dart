@@ -128,6 +128,7 @@ class _BalanceCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = context.appColors;
     final mask = _masker(ref);
+    final currency = ref.watch(activeCurrencyProvider).code;
     final total = ref.watch(totalBalanceProvider).value;
     final month = ref.watch(homeMonthTotalsProvider).value;
     final balanceStyle = theme.extension<AppTextStyles>()!.balanceLarge;
@@ -185,7 +186,7 @@ class _BalanceCard extends ConsumerWidget {
                   style: theme.textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
                 ),
                 AmountText(
-                  total == null ? ' ' : mask(formatMoney(Money(total))),
+                  total == null ? ' ' : mask(formatMoney(Money(total, currency: currency))),
                   style: balanceStyle.copyWith(
                     color: (total ?? 0) < 0 ? colors.expenseText : balanceStyle.color,
                   ),
@@ -205,7 +206,12 @@ class _BalanceCard extends ConsumerWidget {
                   Icons.arrow_downward_rounded,
                   colors.incomeText,
                   colors.incomeBg,
-                  mask(formatSigned(Money(month?.income ?? 0), TransactionType.income)),
+                  mask(
+                    formatSigned(
+                      Money(month?.income ?? 0, currency: currency),
+                      TransactionType.income,
+                    ),
+                  ),
                 ),
                 VerticalDivider(color: divider, width: 33),
                 cell(
@@ -213,7 +219,12 @@ class _BalanceCard extends ConsumerWidget {
                   Icons.arrow_upward_rounded,
                   colors.expenseText,
                   colors.expenseBg,
-                  mask(formatSigned(Money(month?.expense ?? 0), TransactionType.expense)),
+                  mask(
+                    formatSigned(
+                      Money(month?.expense ?? 0, currency: currency),
+                      TransactionType.expense,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -263,6 +274,7 @@ class _WalletsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final mask = _masker(ref);
+    final currency = ref.watch(activeCurrencyProvider).code;
     final wallets = ref.watch(activeWalletsProvider).value ?? const [];
     final balances = ref.watch(walletBalancesProvider).value ?? const {};
     if (wallets.isEmpty) return const SizedBox.shrink();
@@ -287,7 +299,9 @@ class _WalletsSection extends ConsumerWidget {
                     icon: w.type.icon,
                     color: w.type.color,
                     name: w.name,
-                    amount: mask(formatMoney(Money(balances[w.id] ?? w.initialBalance))),
+                    amount: mask(
+                      formatMoney(Money(balances[w.id] ?? w.initialBalance, currency: currency)),
+                    ),
                     negative: (balances[w.id] ?? w.initialBalance) < 0,
                     onTap: () => context.push(Routes.walletDetail(w.id.value)),
                   ),
@@ -309,6 +323,7 @@ class _SpendingSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final mask = _masker(ref);
+    final currency = ref.watch(activeCurrencyProvider).code;
     final range = ref.watch(last7DaysRangeProvider);
     final daily = ref.watch(homeDailyExpenseProvider).value ?? const {};
     final labels = dateLabelsOf(context, ref.watch(clockProvider));
@@ -340,8 +355,8 @@ class _SpendingSection extends ConsumerWidget {
             children: [
               Text(
                 l10n.homeSpendingCaption(
-                  mask(formatMoney(Money(total))),
-                  mask(formatMoney(Money(total ~/ days.length))),
+                  mask(formatMoney(Money(total, currency: currency))),
+                  mask(formatMoney(Money(total ~/ days.length, currency: currency))),
                 ),
                 style: theme.textTheme.bodySmall,
               ),
@@ -352,10 +367,10 @@ class _SpendingSection extends ConsumerWidget {
                     SpendingBar(
                       label: l10n.weekdayShort('${d.weekday}'),
                       amount: daily[d] ?? 0,
-                      amountText: mask(formatMoney(Money(daily[d] ?? 0))),
+                      amountText: mask(formatMoney(Money(daily[d] ?? 0, currency: currency))),
                       semanticLabel: l10n.homeChartDay(
                         labels.longDate(d),
-                        mask(formatMoney(Money(daily[d] ?? 0))),
+                        mask(formatMoney(Money(daily[d] ?? 0, currency: currency))),
                       ),
                       highlighted: i == days.length - 1,
                     ),
@@ -377,6 +392,7 @@ class _RecentSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final mask = _masker(ref);
+    final currency = ref.watch(activeCurrencyProvider).code;
     final recent = ref.watch(recentTransactionsProvider).value;
     final labels = dateLabelsOf(context, ref.watch(clockProvider));
 
@@ -394,7 +410,7 @@ class _RecentSection extends ConsumerWidget {
       avatar: TransactionAvatar(item: item),
       title: item.title(l10n),
       subtitle: item.subtitle(l10n),
-      amount: mask(item.signedAmount()),
+      amount: mask(item.signedAmount(currency: currency)),
       amountColor: transactionTypeStyle(context, item.type).text,
       trailingCaption: labels.dayLabel(item.occurredAt) == labels.longDate(item.occurredAt)
           ? labels.shortDate(item.occurredAt)

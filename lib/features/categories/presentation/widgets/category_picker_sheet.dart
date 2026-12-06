@@ -9,6 +9,7 @@ import '../../../../theme/tokens.dart';
 import '../../../../theme/widgets/category_avatar.dart';
 import '../../data/category_repository.dart';
 import '../../domain/category_icons.dart';
+import '../category_l10n.dart';
 
 /// Bottom sheet chọn danh mục (cây cha – con) của một loại. Trả về id đã chọn hoặc `null`.
 Future<CategoryId?> showCategoryPicker(
@@ -41,22 +42,25 @@ class _CategoryPickerSheet extends ConsumerWidget {
     final theme = Theme.of(context);
     final tree = ref.watch(categoryTreeProvider(type)).value ?? const [];
 
-    Widget tile(CategoryRow c, {bool child = false}) => ListTile(
-      contentPadding: EdgeInsets.only(
-        left: AppSpacing.screenGutter + (child ? AppSpacing.xxl : 0),
-        right: AppSpacing.screenGutter,
-      ),
-      selected: c.id == selected,
-      leading: CategoryAvatar(
-        icon: categoryIcon(c.icon),
-        color: Color(c.color),
-        semanticLabel: c.name,
-        size: child ? 32 : AppSizes.categoryIcon,
-      ),
-      title: Text(c.name),
-      trailing: c.id == selected ? const Icon(Icons.check_rounded) : null,
-      onTap: () => Navigator.of(context).pop(c.id),
-    );
+    Widget tile(CategoryRow c, {bool child = false}) {
+      final label = localizedCategoryName(c, l10n);
+      return ListTile(
+        contentPadding: EdgeInsets.only(
+          left: AppSpacing.screenGutter + (child ? AppSpacing.xxl : 0),
+          right: AppSpacing.screenGutter,
+        ),
+        selected: c.id == selected,
+        leading: CategoryAvatar(
+          icon: categoryIcon(c.icon),
+          color: Color(c.color),
+          semanticLabel: label,
+          size: child ? 32 : AppSizes.categoryIcon,
+        ),
+        title: Text(label),
+        trailing: c.id == selected ? const Icon(Icons.check_rounded) : null,
+        onTap: () => Navigator.of(context).pop(c.id),
+      );
+    }
 
     return ListView(
       controller: controller,

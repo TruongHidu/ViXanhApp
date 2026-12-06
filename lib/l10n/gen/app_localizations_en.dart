@@ -991,4 +991,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountVersion => 'Version';
+
+  @override
+  String get accountPrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get accountPrivacyPolicyBody =>
+      'Ví Xanh stores all your wallets, transactions, and notes 100% locally on your device.\n\n• No account required, no personal data collected.\n• No ads, no tracking, and no third-party data sharing.\n• Internet access is only used to fetch public reference exchange rates when switching currencies (no personal data is sent).\n• Backup files (.sqlite) remain completely under your control.';
+
+  @override
+  String get accountCurrency => 'Currency';
+
+  @override
+  String get accountCurrencyNote =>
+      'When switching currency, you can convert existing amounts using an exchange rate or change the symbol only.';
+
+  @override
+  String currencySwitchTitle(String currency) {
+    return 'Switch to $currency?';
+  }
+
+  @override
+  String get currencySwitchRateLabel => 'Exchange rate';
+
+  @override
+  String currencySwitchRatePrefix(String base) {
+    return '1 $base =';
+  }
+
+  @override
+  String get currencySwitchFetching => 'Fetching latest exchange rate…';
+
+  @override
+  String get currencySwitchLiveRate => 'Updated with latest rate (saved for offline use)';
+
+  @override
+  String currencySwitchCachedRate(String date) {
+    return 'Using saved rate from $date';
+  }
+
+  @override
+  String get currencySwitchBundledRate => 'Using default reference rate (offline)';
+
+  @override
+  String currencySwitchPreview(String fromAmount, String toAmount) {
+    return 'Example: $fromAmount → $toAmount';
+  }
+
+  @override
+  String get currencySwitchInvalidRate => 'Please enter a rate greater than 0';
+
+  @override
+  String get currencySwitchConvert => 'Convert & switch';
+
+  @override
+  String get currencySwitchSymbolOnly => 'Symbol only';
+
+  @override
+  String currencySwitchConverted(String currency) {
+    return 'Converted data to $currency';
+  }
+
+  @override
+  String get currencySwitchFailed => 'Couldn\'t convert data. Please try again.';
+
+  @override
+  String get keypadDecimal => 'Decimal point';
+
+  @override
+  String get catAnUong => 'Food & Dining';
+
+  @override
+  String get catDiChuyen => 'Transport';
+
+  @override
+  String get catNhaCua => 'Housing';
+
+  @override
+  String get catHoaDon => 'Bills';
+
+  @override
+  String get catMuaSam => 'Shopping';
+
+  @override
+  String get catGiaiTri => 'Entertainment';
+
+  @override
+  String get catSucKhoe => 'Health';
+
+  @override
+  String get catGiaoDuc => 'Education';
+
+  @override
+  String get catKhacChi => 'Other';
+
+  @override
+  String get catLuong => 'Salary';
+
+  @override
+  String get catThuong => 'Bonus';
+
+  @override
+  String get catBanHang => 'Sales';
+
+  @override
+  String get catLaiTietKiem => 'Interest';
+
+  @override
+  String get catKhacThu => 'Other';
+
+  @override
+  String get catCaPhe => 'Coffee';
+
+  @override
+  String get catDiCho => 'Groceries';
+
+  @override
+  String get catDien => 'Electricity';
+
+  @override
+  String get catNuoc => 'Water';
+
+  @override
+  String get catInternet => 'Internet';
 }

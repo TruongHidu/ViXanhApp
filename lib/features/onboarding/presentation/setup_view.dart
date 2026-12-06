@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/currency.dart';
 import '../../../core/failure.dart';
 import '../../../core/result.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -37,7 +38,10 @@ class _SetupViewState extends ConsumerState<SetupView> {
     _name = TextEditingController(text: state.userName);
     _walletName = TextEditingController(text: state.walletName);
     _balance = TextEditingController(
-      text: state.balance == 0 ? '' : ThousandsInputFormatter.format(state.balance),
+      text: ThousandsInputFormatter.formatInitial(
+        state.balance,
+        CurrencyInfo.of(state.currencyCode),
+      ),
     );
   }
 
@@ -73,6 +77,10 @@ class _SetupViewState extends ConsumerState<SetupView> {
     // Đổi loại ví khi chưa tự sửa tên → tên gợi ý mới phải hiện trong ô nhập.
     ref.listen(setupNotifierProvider.select((s) => s.walletName), (_, name) {
       if (_walletName.text != name) _walletName.text = name;
+    });
+    // Đổi đơn vị tiền tệ → xóa ô số dư để người dùng nhập lại đúng định dạng mới.
+    ref.listen(setupNotifierProvider.select((s) => s.currencyCode), (_, _) {
+      if (_balance.text.isNotEmpty) _balance.clear();
     });
 
     return Column(
@@ -244,36 +252,17 @@ class _ProfileStep extends ConsumerWidget {
           style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: AppSpacing.md),
-        // MVP chỉ hỗ trợ VND (Money và định dạng đang theo VND) nên chỉ hiện một lựa chọn đã chọn.
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Semantics(
-            selected: true,
-            label: l10n.currencyVnd,
-            excludeSemantics: true,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              decoration: ShapeDecoration(
-                color: theme.colorScheme.primaryContainer,
-                shape: StadiumBorder(side: BorderSide(color: theme.colorScheme.primary, width: 2)),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final c in CurrencyInfo.all)
+              ChoiceChip(
+                selected: c.code == state.currencyCode,
+                label: Text('${c.symbol} ${c.code}'),
+                onSelected: (_) => notifier.setCurrency(c.code),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.check_rounded, size: 18, color: theme.colorScheme.onPrimaryContainer),
-                  const SizedBox(width: 6),
-                  Text(
-                    l10n.currencyVnd,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.onPrimaryContainer,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          ],
         ),
         const SizedBox(height: 28),
         Text(
@@ -375,6 +364,7 @@ class _WalletStep extends ConsumerWidget {
           onBalanceChanged: notifier.setBalance,
           nameController: nameController,
           onNameChanged: notifier.setWalletName,
+          currency: CurrencyInfo.of(state.currencyCode),
           nameError: state.walletNameEdited && !state.isWalletNameValid
               ? l10n.walletNameInvalid
               : null,

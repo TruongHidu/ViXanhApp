@@ -10,6 +10,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'app.dart';
 import 'data/database.dart';
 import 'features/backup/data/backup_status_store.dart';
+import 'features/settings/data/exchange_rate_store.dart';
 import 'features/settings/data/settings_repository.dart';
 import 'features/transactions/data/last_wallet_store.dart';
 import 'native/bank_notification_channel.dart';
@@ -18,6 +19,7 @@ import 'services/auth_service.dart';
 import 'services/backup_service.dart';
 import 'services/bank_listener_service.dart';
 import 'services/crash_log.dart';
+import 'services/exchange_rate_service.dart';
 import 'services/file_picker_service.dart';
 import 'services/key_value_store.dart';
 import 'services/notification_service.dart';
@@ -64,6 +66,7 @@ Future<void> bootstrap() async {
           syncServiceProvider.overrideWithValue(const DisabledSyncService()),
           shareServiceProvider.overrideWithValue(const SharePlusShareService()),
           filePickerServiceProvider.overrideWithValue(const PlatformFilePickerService()),
+          exchangeRateServiceProvider.overrideWithValue(const HttpExchangeRateService()),
           appInfoServiceProvider.overrideWithValue(const PackageAppInfoService()),
         ],
         child: const App(),
@@ -92,7 +95,12 @@ Future<void> bootstrap() async {
 Future<KeyValueStore> _openKeyValueStore(CrashLog log) async {
   try {
     return await SharedPrefsKeyValueStore.create(
-      allowList: {...SettingsRepository.keys, ...LastWalletStore.keys, ...BackupStatusStore.keys},
+      allowList: {
+        ...SettingsRepository.keys,
+        ...LastWalletStore.keys,
+        ...BackupStatusStore.keys,
+        ...ExchangeRateStore.keys,
+      },
     );
   } catch (e, s) {
     log.record('Không mở được shared_preferences: $e', s);

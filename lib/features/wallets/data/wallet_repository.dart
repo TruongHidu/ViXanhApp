@@ -25,6 +25,7 @@ final class WalletRepository {
     required String name,
     required WalletType type,
     int initialBalance = 0,
+    String currency = 'VND',
     String? accountLast4,
   }) async {
     if (_validate(name, initialBalance, accountLast4) case final failure?) return Err(failure);
@@ -33,6 +34,7 @@ final class WalletRepository {
         WalletsCompanion(
           name: Value(name.trim()),
           type: Value(type),
+          currency: Value(currency),
           initialBalance: Value(initialBalance),
           accountMasked: Value(maskAccount(accountLast4)),
         ),

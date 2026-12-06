@@ -16,6 +16,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
 import '../../../theme/typography.dart';
 import '../../../theme/widgets/transaction_tile.dart';
+import '../../settings/presentation/settings_notifier.dart';
 import '../../transactions/data/transaction_repository.dart';
 import '../../transactions/domain/transaction_list_item.dart';
 import '../../transactions/presentation/transaction_ui.dart';
@@ -132,12 +133,13 @@ class _Body extends ConsumerWidget {
     final balance = ref.watch(walletBalancesProvider).value?[wallet.id] ?? wallet.initialBalance;
     final history = ref.watch(_walletHistoryProvider(wallet.id)).value ?? const [];
     final transactions = ref.watch(_walletTransactionsProvider(wallet.id)).value;
+    final currency = ref.watch(activeCurrencyProvider).code;
     final subtitle = switch (wallet.accountMasked) {
       final masked? => l10n.walletTypeAndAccount(wallet.type.label(l10n), masked),
       null => wallet.type.label(l10n),
     };
 
-    String money(int v) => formatMoney(Money(v));
+    String money(int v) => formatMoney(Money(v, currency: currency));
 
     String summary() {
       if (history.isEmpty) return l10n.walletBalance30Days;
@@ -237,7 +239,7 @@ class _Body extends ConsumerWidget {
                     avatar: TransactionAvatar(item: item),
                     title: item.title(l10n),
                     subtitle: _subtitle(item, l10n),
-                    amount: _signedForWallet(item),
+                    amount: _signedForWallet(item, currency),
                     amountColor: _colorForWallet(context, item),
                     trailingCaption: labels.shortDate(item.occurredAt),
                     onTap: () => context.push(Routes.transactionDetail(item.id.value)),
@@ -259,9 +261,9 @@ class _Body extends ConsumerWidget {
   }
 
   /// Chuyển khoản đi trừ (−), đến cộng (+) với ví đang xem.
-  String _signedForWallet(TransactionListItem item) {
-    if (!item.isTransfer) return item.signedAmount();
-    final value = formatMoney(Money(item.amount));
+  String _signedForWallet(TransactionListItem item, String currency) {
+    if (!item.isTransfer) return item.signedAmount(currency: currency);
+    final value = formatMoney(Money(item.amount, currency: currency));
     return item.walletId == wallet.id ? '${Money.minusSign}$value' : '+$value';
   }
 

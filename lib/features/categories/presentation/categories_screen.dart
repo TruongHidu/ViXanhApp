@@ -13,6 +13,7 @@ import '../../../theme/widgets/empty_state.dart';
 import '../data/category_repository.dart';
 import '../domain/category_icons.dart';
 import 'category_form_notifier.dart';
+import 'category_l10n.dart';
 import 'widgets/category_form_sheet.dart';
 
 /// Quản lý danh mục: tab Chi tiêu / Thu nhập, cây cha – con, kéo-thả sắp xếp danh mục chính,
@@ -175,6 +176,7 @@ class _CategoryItem extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = context.appColors;
     final category = node.category;
+    final categoryName = localizedCategoryName(category, l10n);
     final color = Color(category.color);
 
     return Material(
@@ -196,7 +198,7 @@ class _CategoryItem extends StatelessWidget {
                 ReorderableDragStartListener(
                   index: index,
                   child: Semantics(
-                    label: l10n.categoryDragHandle(category.name),
+                    label: l10n.categoryDragHandle(categoryName),
                     child: SizedBox.square(
                       dimension: AppSizes.minTouch,
                       child: Icon(Icons.drag_indicator_rounded, color: colors.textMuted),
@@ -206,12 +208,12 @@ class _CategoryItem extends StatelessWidget {
                 CategoryAvatar(
                   icon: categoryIcon(category.icon),
                   color: color,
-                  semanticLabel: category.name,
+                  semanticLabel: categoryName,
                 ),
                 Expanded(
                   child: Semantics(
                     button: true,
-                    label: l10n.categoryShowChildren(category.name),
+                    label: l10n.categoryShowChildren(categoryName),
                     value: l10n.categorySubCount(node.children.length),
                     onTap: onToggle,
                     excludeSemantics: true,
@@ -229,7 +231,7 @@ class _CategoryItem extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text(
-                                      category.name,
+                                      categoryName,
                                       style: theme.textTheme.bodyLarge?.copyWith(
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -254,7 +256,7 @@ class _CategoryItem extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: l10n.categoryEditTooltip(category.name),
+                  tooltip: l10n.categoryEditTooltip(categoryName),
                   onPressed: () => showCategoryFormSheet(
                     context,
                     type: type,
@@ -276,7 +278,7 @@ class _CategoryItem extends StatelessWidget {
                     Divider(color: colors.divider),
                     Semantics(
                       button: true,
-                      label: l10n.categoryEditTooltip(child.name),
+                      label: l10n.categoryEditTooltip(localizedCategoryName(child, l10n)),
                       excludeSemantics: true,
                       child: InkWell(
                         onTap: () => showCategoryFormSheet(context, type: type, editing: child),
@@ -293,7 +295,12 @@ class _CategoryItem extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.md),
-                              Expanded(child: Text(child.name, style: theme.textTheme.bodyMedium)),
+                              Expanded(
+                                child: Text(
+                                  localizedCategoryName(child, l10n),
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ),
                               SizedBox.square(
                                 dimension: AppSizes.minTouch,
                                 child: Icon(

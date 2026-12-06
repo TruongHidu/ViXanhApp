@@ -7,6 +7,7 @@ import '../../../core/enums.dart';
 import '../../../core/failure.dart';
 import '../../../core/ids.dart';
 import '../../../core/result.dart';
+import '../../settings/presentation/settings_notifier.dart';
 import '../../wallets/data/wallet_repository.dart';
 import '../data/last_wallet_store.dart';
 import '../data/transaction_repository.dart';
@@ -102,6 +103,7 @@ final class AddTransactionNotifier extends AsyncNotifier<AddTransactionState> {
   @override
   Future<AddTransactionState> build() async {
     final now = ref.read(clockProvider).now();
+    final decimalDigits = ref.watch(activeCurrencyProvider.select((c) => c.decimalDigits));
     final repo = ref.read(transactionRepositoryProvider);
     final wallets = (await ref.read(walletRepositoryProvider).watchActive().first)
         .map((w) => w.id)
@@ -116,7 +118,7 @@ final class AddTransactionNotifier extends AsyncNotifier<AddTransactionState> {
       return AddTransactionState(
         type: draft.type,
         occurredAt: draft.occurredAt,
-        amount: AmountInput.of(draft.amount),
+        amount: AmountInput.of(draft.amount, decimalDigits: decimalDigits),
         categories: {if (draft.categoryId case final c?) draft.type: c},
         walletId: draft.walletId,
         toWalletId: draft.toWalletId,
@@ -134,6 +136,7 @@ final class AddTransactionNotifier extends AsyncNotifier<AddTransactionState> {
     return AddTransactionState(
       type: initialType,
       occurredAt: now,
+      amount: AmountInput('', decimalDigits),
       walletId: walletId,
       toWalletId: toWalletId,
       categories: {
@@ -151,6 +154,7 @@ final class AddTransactionNotifier extends AsyncNotifier<AddTransactionState> {
 
   void setType(TransactionType type) => _update((s) => s.copyWith(type: type));
   void pressDigit(String digit) => _update((s) => s.copyWith(amount: s.amount.digit(digit)));
+  void pressDecimal() => _update((s) => s.copyWith(amount: s.amount.decimalPoint()));
   void pressThousand() => _update((s) => s.copyWith(amount: s.amount.thousand()));
   void pressSign(String sign) => _update((s) => s.copyWith(amount: s.amount.sign(sign)));
   void backspace() => _update((s) => s.copyWith(amount: s.amount.backspace()));
@@ -204,7 +208,7 @@ final class AddTransactionNotifier extends AsyncNotifier<AddTransactionState> {
     state = AsyncData(
       keepOpen
           ? current.copyWith(
-              amount: const AmountInput(),
+              amount: AmountInput('', current.amount.decimalDigits),
               note: '',
               occurredAt: ref.read(clockProvider).now(),
             )

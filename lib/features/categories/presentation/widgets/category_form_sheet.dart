@@ -14,6 +14,7 @@ import '../../../../theme/widgets/labeled_field.dart';
 import '../../data/category_repository.dart';
 import '../../domain/category_icons.dart';
 import '../category_form_notifier.dart';
+import '../category_l10n.dart';
 
 /// Bảng Thêm / Sửa danh mục (theo thiết kế "Categories-Sheet").
 Future<void> showCategoryFormSheet(
@@ -45,11 +46,22 @@ class _CategoryFormSheet extends ConsumerStatefulWidget {
 }
 
 class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
-  late final TextEditingController _name = TextEditingController(
-    text: widget.args.editing?.name ?? '',
-  );
+  final TextEditingController _name = TextEditingController();
+  bool _nameInitialized = false;
 
   CategoryFormNotifier get _notifier => ref.read(categoryFormProvider(widget.args).notifier);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_nameInitialized) {
+      final editing = widget.args.editing;
+      if (editing != null) {
+        _name.text = localizedCategoryName(editing, AppLocalizations.of(context));
+      }
+      _nameInitialized = true;
+    }
+  }
 
   @override
   void dispose() {
@@ -74,7 +86,8 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    final name = widget.args.editing?.name ?? '';
+    final editing = widget.args.editing;
+    final name = editing == null ? '' : localizedCategoryName(editing, l10n);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -245,7 +258,11 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
                       onChanged: _notifier.setParent,
                       items: [
                         DropdownMenuItem(value: null, child: Text(l10n.categoryParentNone)),
-                        for (final r in roots) DropdownMenuItem(value: r.id, child: Text(r.name)),
+                        for (final r in roots)
+                          DropdownMenuItem(
+                            value: r.id,
+                            child: Text(localizedCategoryName(r, l10n)),
+                          ),
                       ],
                     ),
             ),

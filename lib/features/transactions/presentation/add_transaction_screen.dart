@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/amount_input.dart';
 import '../../../core/core_providers.dart';
+import '../../../core/currency.dart';
 import '../../../core/enums.dart';
 import '../../../core/failure.dart';
 import '../../../core/formatting/money_format.dart';
@@ -20,7 +21,9 @@ import '../../../theme/widgets/category_avatar.dart';
 import '../../../theme/widgets/thousands_input_formatter.dart';
 import '../../categories/data/category_repository.dart';
 import '../../categories/domain/category_icons.dart';
+import '../../categories/presentation/category_l10n.dart';
 import '../../categories/presentation/widgets/category_picker_sheet.dart';
+import '../../settings/presentation/settings_notifier.dart';
 import '../../wallets/data/wallet_repository.dart';
 import '../../wallets/presentation/wallet_type_ui.dart';
 import '../../wallets/presentation/widgets/wallet_picker_sheet.dart';
@@ -104,11 +107,17 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
           ..showSnackBar(SnackBar(content: Text(_errorMessage(failure, l10n))));
       case Ok(:final value) when keepOpen:
         _note.clear();
+        final currency = ref.read(activeCurrencyProvider);
         messenger
           ..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
-              content: Text(l10n.txnSaved(formatSigned(Money(value.amount), value.type), label)),
+              content: Text(
+                l10n.txnSaved(
+                  formatSigned(Money(value.amount, currency: currency.code), value.type),
+                  label,
+                ),
+              ),
             ),
           );
       case Ok():
@@ -123,7 +132,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       return '${name(s.walletId)} → ${name(s.toWalletId)}';
     }
     final recent = ref.read(_recentCategoriesProvider(_categoryType(s.type))).value ?? const [];
-    return recent.where((c) => c.id == s.categoryId).firstOrNull?.name ?? '';
+    final cat = recent.where((c) => c.id == s.categoryId).firstOrNull;
+    return cat == null ? '' : localizedCategoryName(cat, l10n);
   }
 
   static String _errorMessage(Failure failure, AppLocalizations l10n) => switch (failure.code) {
@@ -166,6 +176,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     }
 
     final hideKeypad = _noteFocused || MediaQuery.viewInsetsOf(context).bottom > 0;
+    final currency = ref.watch(activeCurrencyProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -213,8 +224,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
             if (state != null && !hideKeypad)
               AmountKeypad(
                 saving: state.saving,
+                allowDecimal: currency.hasDecimals,
+                decimalLabel: currency.decimalSeparator,
                 onDigit: _notifier.pressDigit,
                 onThousand: _notifier.pressThousand,
+                onDecimal: _notifier.pressDecimal,
                 onSign: _notifier.pressSign,
                 onBackspace: _notifier.backspace,
                 onSave: () => _save(keepOpen: false),
@@ -244,11 +258,10 @@ class _Form extends ConsumerWidget {
   final AddTransactionNotifier notifier;
   final VoidCallback onPickDateTime;
 
-  static const _quickAmounts = [20000, 50000, 100000, 200000, 500000];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final currency = ref.watch(activeCurrencyProvider);
     final wallets = ref.watch(activeWalletsProvider).value ?? const <WalletRow>[];
     WalletRow? wallet(WalletId? id) => wallets.where((w) => w.id == id).firstOrNull;
     final labels = dateLabelsOf(context, ref.watch(clockProvider));
@@ -275,15 +288,15 @@ class _Form extends ConsumerWidget {
               },
             ),
             const SizedBox(height: AppSpacing.sm),
-            _AmountDisplay(amount: state.amount, type: state.type),
+            _AmountDisplay(amount: state.amount, type: state.type, currency: currency),
             const SizedBox(height: AppSpacing.xs),
             Wrap(
               alignment: WrapAlignment.center,
               children: [
-                for (final v in _quickAmounts)
+                for (final v in currency.quickAmounts)
                   _QuickChip(
-                    label: '${v ~/ 1000}k',
-                    semantics: l10n.txnQuickAmount(formatMoney(Money(v))),
+                    label: currency.quickChipLabel(v),
+                    semantics: l10n.txnQuickAmount(formatMoney(Money(v, currency: currency.code))),
                     onTap: () {
                       noteFocusNode.unfocus();
                       notifier.quickAmount(v);
@@ -455,10 +468,20 @@ class _TypeTabs extends StatelessWidget {
 }
 
 class _AmountDisplay extends StatelessWidget {
-  const _AmountDisplay({required this.amount, required this.type});
+  const _AmountDisplay({required this.amount, required this.type, required this.currency});
 
   final AmountInput amount;
   final TransactionType type;
+  final CurrencyInfo currency;
+
+  String _formatOperand(String raw) {
+    if (raw.isEmpty) return '0';
+    final segs = raw.split(AmountInput.decimal);
+    final whole = int.tryParse(segs[0].isEmpty ? '0' : segs[0]) ?? 0;
+    final wholeText = ThousandsInputFormatter.format(whole, separator: currency.thousandsSeparator);
+    if (segs.length == 1) return wholeText;
+    return '$wholeText${currency.decimalSeparator}${segs[1]}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -467,17 +490,27 @@ class _AmountDisplay extends StatelessWidget {
     final (color, _, _) = _typeColors(context, type);
     final total = amount.total;
     final expression = amount.hasOperator
-        ? '${amount.parts.map((p) => int.tryParse(p) == null ? ' $p ' : ThousandsInputFormatter.format(int.parse(p))).join()} ='
+        ? '${amount.parts.map((p) => p == AmountInput.plus || p == AmountInput.minus ? ' $p ' : _formatOperand(p)).join()} ='
         : '';
+    // Khi đang gõ số đơn lẻ (không có phép tính), hiển thị trực tiếp chuỗi đang gõ để thấy ngay dấu thập phân.
+    final displayNumber = amount.isEmpty
+        ? '0'
+        : amount.hasOperator
+        ? Money(total, currency: currency.code).formatRaw()
+        : _formatOperand(amount.expression);
     final icon = switch (type) {
       TransactionType.expense => Icons.arrow_upward_rounded,
       TransactionType.income => Icons.arrow_downward_rounded,
       TransactionType.transfer => Icons.swap_horiz_rounded,
     };
+    final symbolText = Text(
+      currency.symbol,
+      style: theme.textTheme.headlineMedium?.copyWith(fontSize: 28, color: color),
+    );
 
     return Semantics(
       liveRegion: true,
-      label: l10n.txnAmountLabel(formatMoney(Money(total))),
+      label: l10n.txnAmountLabel(formatMoney(Money(total, currency: currency.code))),
       excludeSemantics: true,
       child: Column(
         children: [
@@ -490,9 +523,13 @@ class _AmountDisplay extends StatelessWidget {
             children: [
               Icon(icon, color: color, size: 28),
               const SizedBox(width: 6),
+              if (currency.symbolBefore) ...[
+                symbolText,
+                const SizedBox(width: 4),
+              ],
               Flexible(
                 child: Text(
-                  ThousandsInputFormatter.format(total),
+                  displayNumber,
                   style: theme.textTheme.displaySmall?.copyWith(
                     fontSize: 40,
                     color: color,
@@ -507,10 +544,7 @@ class _AmountDisplay extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 6),
                 decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
               ),
-              Text(
-                '₫',
-                style: theme.textTheme.headlineMedium?.copyWith(fontSize: 28, color: color),
-              ),
+              if (!currency.symbolBefore) symbolText,
             ],
           ),
         ],
@@ -588,16 +622,21 @@ class _CategoryStrip extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final c in items)
-              _CategoryItem(
-                label: c.name,
-                selected: c.id == selected,
-                onTap: () => onPick(c.id),
-                avatar: CategoryAvatar(
-                  icon: categoryIcon(c.icon),
-                  color: Color(c.color),
-                  semanticLabel: c.name,
-                  size: 52,
-                ),
+              Builder(
+                builder: (context) {
+                  final label = localizedCategoryName(c, l10n);
+                  return _CategoryItem(
+                    label: label,
+                    selected: c.id == selected,
+                    onTap: () => onPick(c.id),
+                    avatar: CategoryAvatar(
+                      icon: categoryIcon(c.icon),
+                      color: Color(c.color),
+                      semanticLabel: label,
+                      size: 52,
+                    ),
+                  );
+                },
               ),
             _CategoryItem(
               label: l10n.categoryAll,

@@ -9,6 +9,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../../routing/routes.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
+import '../../settings/presentation/settings_notifier.dart';
 import '../data/transaction_repository.dart';
 import '../domain/transaction_list_item.dart';
 import 'transaction_ui.dart';
@@ -76,7 +77,9 @@ class _Details extends ConsumerWidget {
     final colors = context.appColors;
     final style = transactionTypeStyle(context, item.type);
     final labels = dateLabelsOf(context, ref.watch(clockProvider));
-    final heading = item.isTransfer ? l10n.txnTypeTransfer : (item.categoryName ?? '');
+    final currency = ref.watch(activeCurrencyProvider).code;
+    final heading = item.isTransfer ? l10n.txnTypeTransfer : (item.localizedCategory(l10n) ?? '');
+    final amountText = item.signedAmount(currency: currency);
 
     final rows = <(String, String)>[
       (
@@ -98,7 +101,7 @@ class _Details extends ConsumerWidget {
       children: [
         Semantics(
           container: true,
-          label: '${item.signedAmount()}, $heading',
+          label: '$amountText, $heading',
           excludeSemantics: true,
           child: Column(
             children: [
@@ -111,7 +114,7 @@ class _Details extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      item.signedAmount(),
+                      amountText,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.displaySmall?.copyWith(color: style.text),
                     ),

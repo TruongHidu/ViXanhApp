@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/currency.dart';
 import '../../../core/failure.dart';
 import '../../../core/result.dart';
 import '../data/settings_repository.dart';
@@ -8,6 +9,11 @@ import '../domain/app_preferences.dart';
 
 final appPreferencesProvider = NotifierProvider<AppPreferencesNotifier, AppPreferences>(
   AppPreferencesNotifier.new,
+);
+
+/// Tiền tệ đang hoạt động của toàn app (từ [AppPreferences.currencyCode]).
+final activeCurrencyProvider = Provider<CurrencyInfo>(
+  (ref) => CurrencyInfo.of(ref.watch(appPreferencesProvider.select((p) => p.currencyCode))),
 );
 
 /// Cập nhật lạc quan: state đổi ngay, ghi lỗi thì trả lại state cũ.
@@ -23,6 +29,13 @@ final class AppPreferencesNotifier extends Notifier<AppPreferences> {
       return Err(ValidationFailure('Ngôn ngữ không được hỗ trợ: $code'));
     }
     return _update(state.copyWith(localeCode: code));
+  }
+
+  Future<Result<void>> setCurrency(String code) async {
+    if (!AppPreferences.isSupportedCurrency(code)) {
+      return Err(ValidationFailure('Tiền tệ không được hỗ trợ: $code'));
+    }
+    return _update(state.copyWith(currencyCode: code));
   }
 
   Future<Result<void>> setOnboardingCompleted(bool completed) =>
@@ -48,16 +61,25 @@ final class AppPreferencesNotifier extends Notifier<AppPreferences> {
     return _update(state.copyWith(userName: AppPreferences.normalizeUserName(name)));
   }
 
-  /// Lưu kết quả Thiết lập ban đầu trong MỘT lần ghi: tên, ngày bắt đầu tháng và cờ
+  /// Lưu kết quả Thiết lập ban đầu trong MỘT lần ghi: tên, tiền tệ, ngày bắt đầu tháng và cờ
   /// onboarding — để không bao giờ có trạng thái "đã xong onboarding nhưng thiếu cài đặt".
-  Future<Result<void>> completeSetup({String? userName, required int monthStartDay}) async {
+  Future<Result<void>> completeSetup({
+    String? userName,
+    required int monthStartDay,
+    String? currencyCode,
+  }) async {
     if (!AppPreferences.isValidUserName(userName)) return Err(_userNameTooLong());
     if (!AppPreferences.isValidMonthStartDay(monthStartDay)) {
       return Err(ValidationFailure('Ngày bắt đầu tháng không hợp lệ: $monthStartDay'));
     }
+    final nextCurrency = currencyCode ?? state.currencyCode;
+    if (!AppPreferences.isSupportedCurrency(nextCurrency)) {
+      return Err(ValidationFailure('Tiền tệ không được hỗ trợ: $nextCurrency'));
+    }
     return _update(
       state.copyWith(
         userName: AppPreferences.normalizeUserName(userName),
+        currencyCode: nextCurrency,
         monthStartDay: monthStartDay,
         onboardingCompleted: true,
       ),
