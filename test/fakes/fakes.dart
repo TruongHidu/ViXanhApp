@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:vi_xanh_app/core/failure.dart';
 import 'package:vi_xanh_app/core/result.dart';
 import 'package:vi_xanh_app/services/backup_service.dart';
+import 'package:vi_xanh_app/services/ad_service.dart';
 import 'package:vi_xanh_app/services/app_info_service.dart';
 import 'package:vi_xanh_app/services/bank_listener_service.dart';
 import 'package:vi_xanh_app/services/exchange_rate_service.dart';
@@ -76,10 +77,7 @@ final class FakeBackupService implements BackupService {
 }
 
 final class FakeFilePickerService implements FilePickerService {
-  FakeFilePickerService({
-    this.result = const Ok(null),
-    this.saveResult = const Ok(true),
-  });
+  FakeFilePickerService({this.result = const Ok(null), this.saveResult = const Ok(true)});
 
   Result<File?> result;
   Result<bool> saveResult;
@@ -137,4 +135,37 @@ final class FakeExchangeRateService implements ExchangeRateService {
     calls++;
     return result;
   }
+}
+
+final class NoopAdService implements AdService {
+  const NoopAdService({this.privacyOptionsRequired = false});
+
+  final bool privacyOptionsRequired;
+
+  @override
+  bool get isEnabled => false;
+
+  @override
+  String get bannerUnitId => '';
+
+  @override
+  String get interstitialUnitId => '';
+
+  @override
+  Future<bool> ensureInitialized() async => false;
+
+  @override
+  Future<void> preloadInterstitial() async {}
+
+  @override
+  Future<bool> showInterstitialIfReady() async => false;
+
+  @override
+  Future<bool> isPrivacyOptionsRequired() async => privacyOptionsRequired;
+
+  @override
+  Future<void> showPrivacyOptionsForm() async {}
+
+  @override
+  void dispose() {}
 }

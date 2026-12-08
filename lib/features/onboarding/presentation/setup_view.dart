@@ -11,6 +11,7 @@ import '../../../theme/tokens.dart';
 import '../../../theme/widgets/labeled_field.dart';
 import '../../../theme/widgets/thousands_input_formatter.dart';
 import '../../settings/domain/app_preferences.dart';
+import '../../settings/presentation/settings_notifier.dart';
 import '../../wallets/presentation/wallet_type_ui.dart';
 import '../../wallets/presentation/widgets/wallet_form_fields.dart';
 import 'setup_notifier.dart';
@@ -245,6 +246,24 @@ class _ProfileStep extends ConsumerWidget {
             inputFormatters: [LengthLimitingTextInputFormatter(AppPreferences.maxUserNameLength)],
             decoration: InputDecoration(hintText: l10n.setupNameHint),
           ),
+        ),
+        const SizedBox(height: 28),
+        Text(
+          l10n.language,
+          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final (code, label) in [('vi', l10n.languageVi), ('en', l10n.languageEn)])
+              ChoiceChip(
+                selected: Localizations.localeOf(context).languageCode == code,
+                label: Text(label),
+                onSelected: (_) => ref.read(appPreferencesProvider.notifier).setLocale(code),
+              ),
+          ],
         ),
         const SizedBox(height: 28),
         Text(

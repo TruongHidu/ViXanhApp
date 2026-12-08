@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/currency.dart';
 import '../../../core/failure.dart';
 import '../../../core/result.dart';
+import '../../../theme/tokens.dart';
 import '../data/settings_repository.dart';
 import '../domain/app_preferences.dart';
 
@@ -22,6 +23,9 @@ final class AppPreferencesNotifier extends Notifier<AppPreferences> {
   AppPreferences build() => ref.read(settingsRepositoryProvider).current;
 
   Future<Result<void>> setThemeMode(ThemeMode mode) => _update(state.copyWith(themeMode: mode));
+
+  Future<Result<void>> setThemeColor(AppThemeColor color) =>
+      _update(state.copyWith(themeColor: color));
 
   /// `null` = theo ngôn ngữ hệ thống.
   Future<Result<void>> setLocale(String? code) async {

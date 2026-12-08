@@ -5,8 +5,10 @@ import 'tokens.dart';
 import 'typography.dart';
 
 abstract final class AppTheme {
-  static ThemeData light() => build(AppPalette.light);
-  static ThemeData dark() => build(AppPalette.dark);
+  static ThemeData light([AppThemeColor color = AppThemeColor.green]) =>
+      build(AppPalette.of(color, Brightness.light));
+  static ThemeData dark([AppThemeColor color = AppThemeColor.green]) =>
+      build(AppPalette.of(color, Brightness.dark));
 
   /// ColorScheme dựng tay từ [AppPalette] (không dùng fromSeed) để khớp đúng đặc tả.
   static ColorScheme colorScheme(AppPalette p) => ColorScheme(

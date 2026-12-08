@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/currency.dart';
+import '../../../theme/tokens.dart';
 
 /// Cài đặt của từng máy, cần có trước khung hình đầu tiên.
 @immutable
 final class AppPreferences {
   const AppPreferences({
     this.themeMode = ThemeMode.system,
+    this.themeColor = AppThemeColor.green,
     this.localeCode,
     this.currencyCode = defaultCurrencyCode,
     this.onboardingCompleted = false,
@@ -44,6 +46,7 @@ final class AppPreferences {
   static bool isValidUserName(String? raw) => (raw?.trim().length ?? 0) <= maxUserNameLength;
 
   final ThemeMode themeMode;
+  final AppThemeColor themeColor;
   final String? localeCode;
   final String currencyCode;
   final bool onboardingCompleted;
@@ -58,6 +61,7 @@ final class AppPreferences {
   /// [localeCode] và [userName] nhận `null` để xóa giá trị; bỏ trống thì giữ nguyên.
   AppPreferences copyWith({
     ThemeMode? themeMode,
+    AppThemeColor? themeColor,
     Object? localeCode = _keep,
     String? currencyCode,
     bool? onboardingCompleted,
@@ -66,6 +70,7 @@ final class AppPreferences {
     Object? userName = _keep,
   }) => AppPreferences(
     themeMode: themeMode ?? this.themeMode,
+    themeColor: themeColor ?? this.themeColor,
     localeCode: identical(localeCode, _keep) ? this.localeCode : localeCode as String?,
     currencyCode: currencyCode ?? this.currencyCode,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
@@ -78,6 +83,7 @@ final class AppPreferences {
   bool operator ==(Object other) =>
       other is AppPreferences &&
       other.themeMode == themeMode &&
+      other.themeColor == themeColor &&
       other.localeCode == localeCode &&
       other.currencyCode == currencyCode &&
       other.onboardingCompleted == onboardingCompleted &&
@@ -88,6 +94,7 @@ final class AppPreferences {
   @override
   int get hashCode => Object.hash(
     themeMode,
+    themeColor,
     localeCode,
     currencyCode,
     onboardingCompleted,
@@ -98,7 +105,7 @@ final class AppPreferences {
 
   @override
   String toString() =>
-      'AppPreferences(themeMode: $themeMode, localeCode: $localeCode, '
+      'AppPreferences(themeMode: $themeMode, themeColor: $themeColor, localeCode: $localeCode, '
       'currencyCode: $currencyCode, onboardingCompleted: $onboardingCompleted, '
       'monthStartDay: $monthStartDay, hideBalance: $hideBalance, userName: $userName)';
 }

@@ -17,7 +17,7 @@ if (hasReleaseKeystore) {
 
 android {
     namespace = "com.vixanh.app"
-    compileSdk = maxOf(flutter.compileSdkVersion, 35)
+    compileSdk = maxOf(flutter.compileSdkVersion, 36)
     ndkVersion = "27.0.12077973"
 
     compileOptions {
@@ -31,8 +31,8 @@ android {
 
     defaultConfig {
         applicationId = "com.vixanh.app"
-        minSdk = flutter.minSdkVersion
-        targetSdk = maxOf(flutter.targetSdkVersion, 35)
+        minSdk = maxOf(flutter.minSdkVersion, 24)
+        targetSdk = maxOf(flutter.targetSdkVersion, 36)
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }

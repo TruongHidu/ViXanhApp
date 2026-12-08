@@ -27,16 +27,10 @@ const Map<String, double> kBundledRatesPerUsd = {
 /// Tập tỷ giá bất biến theo mốc USD kèm thời điểm cập nhật và nguồn gốc.
 @immutable
 final class ExchangeRates {
-  const ExchangeRates({
-    required this.ratesPerUsd,
-    required this.source,
-    this.updatedAt,
-  });
+  const ExchangeRates({required this.ratesPerUsd, required this.source, this.updatedAt});
 
-  factory ExchangeRates.bundled() => const ExchangeRates(
-    ratesPerUsd: kBundledRatesPerUsd,
-    source: ExchangeRateSource.bundled,
-  );
+  factory ExchangeRates.bundled() =>
+      const ExchangeRates(ratesPerUsd: kBundledRatesPerUsd, source: ExchangeRateSource.bundled);
 
   /// 1 USD = ratesPerUsd[code] đơn vị chính của `code`.
   final Map<String, double> ratesPerUsd;

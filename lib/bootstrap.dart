@@ -8,12 +8,14 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'app.dart';
+import 'core/core_providers.dart';
 import 'data/database.dart';
 import 'features/backup/data/backup_status_store.dart';
 import 'features/settings/data/exchange_rate_store.dart';
 import 'features/settings/data/settings_repository.dart';
 import 'features/transactions/data/last_wallet_store.dart';
 import 'native/bank_notification_channel.dart';
+import 'services/ad_service.dart';
 import 'services/app_info_service.dart';
 import 'services/auth_service.dart';
 import 'services/backup_service.dart';
@@ -67,6 +69,11 @@ Future<void> bootstrap() async {
           shareServiceProvider.overrideWithValue(const SharePlusShareService()),
           filePickerServiceProvider.overrideWithValue(const PlatformFilePickerService()),
           exchangeRateServiceProvider.overrideWithValue(const HttpExchangeRateService()),
+          adServiceProvider.overrideWith((ref) {
+            final service = AdMobService(clock: ref.watch(clockProvider));
+            ref.onDispose(service.dispose);
+            return service;
+          }),
           appInfoServiceProvider.overrideWithValue(const PackageAppInfoService()),
         ],
         child: const App(),

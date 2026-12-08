@@ -16,6 +16,7 @@ import 'package:vi_xanh_app/features/settings/presentation/account_screen.dart';
 import 'package:vi_xanh_app/features/transactions/data/transaction_repository.dart';
 import 'package:vi_xanh_app/features/transactions/domain/transaction_draft.dart';
 import 'package:vi_xanh_app/features/wallets/data/wallet_repository.dart';
+import 'package:vi_xanh_app/theme/tokens.dart';
 import 'package:vi_xanh_app/theme/widgets/app_bottom_bar.dart';
 
 import '../../fakes/fakes.dart';
@@ -172,6 +173,33 @@ void main() {
     await restartApp(tester);
     expect(brightness(), Brightness.dark);
     expect(find.text('Tối'), findsOneWidget, reason: 'giá trị trên dòng Chế độ tối');
+  });
+
+  testWidgets('chọn màu chủ đề Hồng phấn có hiệu lực ngay ở sáng/tối và giữ sau khi mở lại app', (
+    tester,
+  ) async {
+    await openAccount(tester);
+    Color primary() => Theme.of(tester.element(find.byType(AccountScreen))).colorScheme.primary;
+    expect(primary(), AppPalette.light.primary);
+    expect(find.text('Xanh lá'), findsOneWidget);
+
+    await tapVisible(tester, find.text('Màu chủ đề'));
+    await tester.tap(find.text('Hồng phấn').last);
+    await settleDb(tester);
+
+    expect(primary(), AppPalette.pinkLight.primary);
+    expect(store.getString(SettingsRepository.kThemeColor), 'pink');
+    expect(find.text('Hồng phấn'), findsOneWidget);
+
+    // Chuyển sang chế độ tối → dùng đúng bảng màu hồng tối.
+    await tapVisible(tester, find.text('Chế độ tối'));
+    await tester.tap(find.text('Tối').last);
+    await settleDb(tester);
+    expect(primary(), AppPalette.pinkDark.primary);
+
+    await restartApp(tester);
+    expect(primary(), AppPalette.pinkDark.primary);
+    expect(find.text('Hồng phấn'), findsOneWidget);
   });
 
   testWidgets('đổi ngôn ngữ sang English có hiệu lực ngay và còn sau khi mở lại', (tester) async {

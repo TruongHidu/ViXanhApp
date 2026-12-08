@@ -78,11 +78,7 @@ final class ExchangeRateRepository {
       case Ok(:final value):
         final now = _clock.now().toUtc();
         await _store.write(value, now);
-        return ExchangeRates(
-          ratesPerUsd: value,
-          updatedAt: now,
-          source: ExchangeRateSource.live,
-        );
+        return ExchangeRates(ratesPerUsd: value, updatedAt: now, source: ExchangeRateSource.live);
       case Err():
         return current();
     }

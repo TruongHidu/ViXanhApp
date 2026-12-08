@@ -4,12 +4,14 @@ import 'package:vi_xanh_app/core/failure.dart';
 import 'package:vi_xanh_app/core/result.dart';
 import 'package:vi_xanh_app/features/settings/data/settings_repository.dart';
 import 'package:vi_xanh_app/features/settings/domain/app_preferences.dart';
+import 'package:vi_xanh_app/theme/tokens.dart';
 
 import '../../fakes/fakes.dart';
 
 void main() {
   const custom = AppPreferences(
     themeMode: ThemeMode.dark,
+    themeColor: AppThemeColor.pink,
     localeCode: 'en',
     onboardingCompleted: true,
     monthStartDay: 25,
@@ -32,7 +34,9 @@ void main() {
     await SettingsRepository(store).save(custom);
     expect(store.values, {
       'theme_mode': 'dark',
+      'theme_color': 'pink',
       'locale': 'en',
+      'currency_code': 'VND',
       'onboarding_completed': true,
       'month_start_day': 25,
       'hide_balance': true,
@@ -52,6 +56,7 @@ void main() {
   test('giá trị hỏng hoặc sai kiểu → mặc định, không ném lỗi', () {
     final store = FakeKeyValueStore({
       'theme_mode': 'abc',
+      'theme_color': 'purple',
       'locale': 'fr',
       'onboarding_completed': 'yes',
       'month_start_day': 99,

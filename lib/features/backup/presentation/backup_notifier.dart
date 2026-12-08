@@ -25,11 +25,7 @@ typedef PickedBackup = ({File file, BackupSummary summary});
 
 /// Trạng thái sao lưu/khôi phục: thời điểm sao lưu gần nhất (UTC) và có đang chạy không.
 final class BackupState {
-  const BackupState({
-    this.lastBackupAt,
-    this.backingUp = false,
-    this.restoring = false,
-  });
+  const BackupState({this.lastBackupAt, this.backingUp = false, this.restoring = false});
 
   final DateTime? lastBackupAt;
   final bool backingUp;

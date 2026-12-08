@@ -24,6 +24,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get themeDark => 'Tối';
 
   @override
+  String get themeColorGreen => 'Xanh lá';
+
+  @override
+  String get themeColorPink => 'Hồng phấn';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override
@@ -890,6 +896,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accountDarkMode => 'Chế độ tối';
 
   @override
+  String get accountThemeColor => 'Màu chủ đề';
+
+  @override
   String get accountMonthStart => 'Ngày bắt đầu tháng';
 
   @override
@@ -975,7 +984,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get accountPrivacyPolicyBody =>
-      'Ví Xanh lưu toàn bộ dữ liệu ví, giao dịch và ghi chú 100% cục bộ trên thiết bị của bạn.\n\n• Không yêu cầu tài khoản, không thu thập dữ liệu cá nhân.\n• Không quảng cáo, không theo dõi, không chia sẻ dữ liệu với bên thứ ba.\n• Quyền Internet chỉ dùng để tải tỷ giá tham khảo công khai khi bạn đổi đơn vị tiền tệ (không gửi kèm dữ liệu cá nhân).\n• Tệp sao lưu (.sqlite) do bạn tự lưu giữ và toàn quyền kiểm soát.';
+      'Ví Xanh lưu toàn bộ dữ liệu ví, giao dịch và ghi chú 100% cục bộ trên thiết bị của bạn.\n\n• Không yêu cầu tài khoản, không thu thập dữ liệu tài chính cá nhân.\n• Quảng cáo (biểu ngữ và quảng cáo xen kẽ) được hiển thị qua Google AdMob (SDK của Google có thể dùng Advertising ID theo chính sách của Google; dữ liệu chi tiêu của bạn không bao giờ được chia sẻ).\n• Quyền Internet còn dùng để tải tỷ giá tham khảo công khai khi bạn đổi đơn vị tiền tệ.\n• Tệp sao lưu (.sqlite) do bạn tự lưu giữ và toàn quyền kiểm soát.';
+
+  @override
+  String get accountAdPrivacyOptions => 'Tùy chọn quảng cáo';
 
   @override
   String get accountCurrency => 'Đơn vị tiền tệ';

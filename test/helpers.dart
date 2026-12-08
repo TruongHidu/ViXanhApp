@@ -11,6 +11,7 @@ import 'package:vi_xanh_app/core/ids.dart';
 import 'package:vi_xanh_app/data/database.dart';
 import 'package:vi_xanh_app/data/sql_functions.dart';
 import 'package:vi_xanh_app/features/settings/data/settings_repository.dart';
+import 'package:vi_xanh_app/services/ad_service.dart';
 import 'package:vi_xanh_app/services/app_info_service.dart';
 import 'package:vi_xanh_app/services/auth_service.dart';
 import 'package:vi_xanh_app/services/backup_service.dart';
@@ -43,6 +44,7 @@ List<Override> testOverrides({
   ShareService? share,
   FilePickerService? filePicker,
   ExchangeRateService? exchangeRates,
+  AdService? ads,
 }) {
   final kv = store ?? FakeKeyValueStore();
   final settings = SettingsRepository(kv)..load();
@@ -59,6 +61,7 @@ List<Override> testOverrides({
     shareServiceProvider.overrideWithValue(share ?? FakeShareService()),
     filePickerServiceProvider.overrideWithValue(filePicker ?? FakeFilePickerService()),
     exchangeRateServiceProvider.overrideWithValue(exchangeRates ?? FakeExchangeRateService()),
+    adServiceProvider.overrideWithValue(ads ?? const NoopAdService()),
     appInfoServiceProvider.overrideWithValue(const FakeAppInfoService()),
   ];
 }

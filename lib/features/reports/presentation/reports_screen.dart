@@ -13,6 +13,7 @@ import '../../../l10n/gen/app_localizations.dart';
 import '../../../routing/routes.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
+import '../../../theme/widgets/adaptive_banner_slot.dart';
 import '../../../theme/widgets/category_avatar.dart';
 import '../../../theme/widgets/empty_state.dart';
 import '../../categories/domain/category_icons.dart';
@@ -61,6 +62,7 @@ class ReportsScreen extends ConsumerWidget {
             const _CompareCard(),
             const SizedBox(height: AppSpacing.md),
             const _SeriesCard(),
+            const AdaptiveBannerSlot(),
           ],
         ),
       ),
@@ -474,8 +476,12 @@ class _SeriesCard extends ConsumerWidget {
                   expense: totals.expense,
                   detail: l10n.reportSeriesDetail(
                     periodLabel(periods[i], l10n, labels),
-                    formatMoney(Money(totals.income, currency: ref.watch(activeCurrencyProvider).code)),
-                    formatMoney(Money(totals.expense, currency: ref.watch(activeCurrencyProvider).code)),
+                    formatMoney(
+                      Money(totals.income, currency: ref.watch(activeCurrencyProvider).code),
+                    ),
+                    formatMoney(
+                      Money(totals.expense, currency: ref.watch(activeCurrencyProvider).code),
+                    ),
                   ),
                 ),
             ],

@@ -185,7 +185,10 @@ final class FileBackupService implements BackupService {
         final version = versionRows.isEmpty ? 0 : (versionRows.first.columnAt(0) as int? ?? 0);
         if (version <= 0) {
           return const Err(
-            ValidationFailure('Tệp sao lưu không phải dữ liệu Ví Xanh', code: BackupErrors.invalidFile),
+            ValidationFailure(
+              'Tệp sao lưu không phải dữ liệu Ví Xanh',
+              code: BackupErrors.invalidFile,
+            ),
           );
         }
         if (version > _db.schemaVersion) {
@@ -241,11 +244,7 @@ final class FileBackupService implements BackupService {
       }
     } catch (e) {
       return Err(
-        ValidationFailure(
-          'Không thể đọc tệp sao lưu',
-          cause: e,
-          code: BackupErrors.invalidFile,
-        ),
+        ValidationFailure('Không thể đọc tệp sao lưu', cause: e, code: BackupErrors.invalidFile),
       );
     }
   }

@@ -20,30 +20,33 @@ void main() {
   final now = DateTime.utc(2026, 12, 5, 10, 0);
 
   group('ExchangeRateRepository (online + offline cache)', () {
-    test('online → cập nhật tỷ giá mới và lưu cache kèm updatedAt; offline → dùng lại cache', () async {
-      final kv = FakeKeyValueStore();
-      final store = ExchangeRateStore(kv);
-      final liveRates = {...kBundledRatesPerUsd, 'VND': 25000.0};
-      final api = FakeExchangeRateService(result: Ok(liveRates));
-      final repo = ExchangeRateRepository(api, store, FixedClock(now));
+    test(
+      'online → cập nhật tỷ giá mới và lưu cache kèm updatedAt; offline → dùng lại cache',
+      () async {
+        final kv = FakeKeyValueStore();
+        final store = ExchangeRateStore(kv);
+        final liveRates = {...kBundledRatesPerUsd, 'VND': 25000.0};
+        final api = FakeExchangeRateService(result: Ok(liveRates));
+        final repo = ExchangeRateRepository(api, store, FixedClock(now));
 
-      // Chưa từng tải → bundled.
-      expect(repo.current().source, ExchangeRateSource.bundled);
-      expect(repo.current().updatedAt, isNull);
+        // Chưa từng tải → bundled.
+        expect(repo.current().source, ExchangeRateSource.bundled);
+        expect(repo.current().updatedAt, isNull);
 
-      // Có mạng → tải mới và lưu vào KeyValueStore.
-      final fresh = await repo.refresh();
-      expect(fresh.source, ExchangeRateSource.live);
-      expect(fresh.updatedAt, now);
-      expect(fresh.rateBetween('USD', 'VND'), 25000.0);
+        // Có mạng → tải mới và lưu vào KeyValueStore.
+        final fresh = await repo.refresh();
+        expect(fresh.source, ExchangeRateSource.live);
+        expect(fresh.updatedAt, now);
+        expect(fresh.rateBetween('USD', 'VND'), 25000.0);
 
-      // Lần sau mất mạng → tự lùi về tỷ giá đã cache trước đó.
-      api.result = const Err(NetworkFailure('no internet'));
-      final offline = await repo.refresh();
-      expect(offline.source, ExchangeRateSource.cached);
-      expect(offline.updatedAt, now);
-      expect(offline.rateBetween('USD', 'VND'), 25000.0);
-    });
+        // Lần sau mất mạng → tự lùi về tỷ giá đã cache trước đó.
+        api.result = const Err(NetworkFailure('no internet'));
+        final offline = await repo.refresh();
+        expect(offline.source, ExchangeRateSource.cached);
+        expect(offline.updatedAt, now);
+        expect(offline.rateBetween('USD', 'VND'), 25000.0);
+      },
+    );
 
     test('offline khi chưa từng tải → dùng bảng mặc định bundled', () async {
       final kv = FakeKeyValueStore();

@@ -17,16 +17,21 @@ void main() {
     expect(contrastRatio(Colors.white, Colors.white), closeTo(1, 0.001));
   });
 
-  for (final (name, p) in [('sáng', AppPalette.light), ('tối', AppPalette.dark)]) {
+  for (final (name, p) in [
+    ('xanh sáng', AppPalette.light),
+    ('xanh tối', AppPalette.dark),
+    ('hồng sáng', AppPalette.pinkLight),
+    ('hồng tối', AppPalette.pinkDark),
+  ]) {
     group('chế độ $name', () {
       // Chữ thường (< 18,66px đậm) cần ≥ 4,5:1 trên mọi nền nó thực sự nằm trên.
       final textPairs = <String, (Color, List<Color>)>{
-        'textPrimary': (p.textPrimary, [p.background, p.card, p.surfaceAlt]),
+        'textPrimary': (p.textPrimary, [p.background, p.card, p.surfaceAlt, p.primaryContainer]),
         'textSecondary': (
           p.textSecondary,
           [p.background, p.card, p.surfaceAlt, p.primaryContainer],
         ),
-        'primaryText': (p.primaryText, [p.background, p.card]),
+        'primaryText': (p.primaryText, [p.background, p.card, p.primaryContainer]),
         'incomeText': (p.incomeText, [p.background, p.card, p.incomeBg, p.primaryContainer]),
         'expenseText': (p.expenseText, [p.background, p.card, p.expenseBg, p.primaryContainer]),
         'warningText': (p.warningText, [p.background, p.card, p.warningBg]),

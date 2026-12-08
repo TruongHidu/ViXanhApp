@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'features/settings/presentation/settings_notifier.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'routing/router.dart';
+import 'services/ad_service.dart';
 import 'services/notification_service.dart';
 import 'theme/app_theme.dart';
 
@@ -37,6 +38,8 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
               ),
             ),
       );
+      // Khởi tạo UMP Consent + AdMob SDK sau khung hình đầu, không chặn khởi động.
+      unawaited(ref.read(adServiceProvider).ensureInitialized());
     });
   }
 
@@ -68,8 +71,8 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.light(prefs.themeColor),
+      darkTheme: AppTheme.dark(prefs.themeColor),
       themeMode: prefs.themeMode,
       locale: switch (prefs.localeCode) {
         final code? => Locale(code),

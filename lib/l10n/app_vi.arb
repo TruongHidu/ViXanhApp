@@ -20,6 +20,14 @@
   "@themeDark": {
     "description": "Chế độ giao diện tối"
   },
+  "themeColorGreen": "Xanh lá",
+  "@themeColorGreen": {
+    "description": "Chủ đề màu xanh lá mặc định"
+  },
+  "themeColorPink": "Hồng phấn",
+  "@themeColorPink": {
+    "description": "Chủ đề màu hồng phấn"
+  },
   "language": "Ngôn ngữ",
   "@language": {
     "description": "Tiêu đề nhóm chọn ngôn ngữ trong Cài đặt"
@@ -1257,6 +1265,10 @@
   "@accountDarkMode": {
     "description": "Dòng chọn sáng/tối/theo hệ thống"
   },
+  "accountThemeColor": "Màu chủ đề",
+  "@accountThemeColor": {
+    "description": "Dòng chọn bảng màu giao diện trong tab Tài khoản"
+  },
   "accountMonthStart": "Ngày bắt đầu tháng",
   "@accountMonthStart": {
     "description": "Dòng chọn ngày bắt đầu tháng tài chính"
@@ -1374,9 +1386,13 @@
   "@accountPrivacyPolicy": {
     "description": "Dòng xem chính sách bảo mật trong mục Khác"
   },
-  "accountPrivacyPolicyBody": "Ví Xanh lưu toàn bộ dữ liệu ví, giao dịch và ghi chú 100% cục bộ trên thiết bị của bạn.\n\n• Không yêu cầu tài khoản, không thu thập dữ liệu cá nhân.\n• Không quảng cáo, không theo dõi, không chia sẻ dữ liệu với bên thứ ba.\n• Quyền Internet chỉ dùng để tải tỷ giá tham khảo công khai khi bạn đổi đơn vị tiền tệ (không gửi kèm dữ liệu cá nhân).\n• Tệp sao lưu (.sqlite) do bạn tự lưu giữ và toàn quyền kiểm soát.",
+  "accountPrivacyPolicyBody": "Ví Xanh lưu toàn bộ dữ liệu ví, giao dịch và ghi chú 100% cục bộ trên thiết bị của bạn.\n\n• Không yêu cầu tài khoản, không thu thập dữ liệu tài chính cá nhân.\n• Quảng cáo (biểu ngữ và quảng cáo xen kẽ) được hiển thị qua Google AdMob (SDK của Google có thể dùng Advertising ID theo chính sách của Google; dữ liệu chi tiêu của bạn không bao giờ được chia sẻ).\n• Quyền Internet còn dùng để tải tỷ giá tham khảo công khai khi bạn đổi đơn vị tiền tệ.\n• Tệp sao lưu (.sqlite) do bạn tự lưu giữ và toàn quyền kiểm soát.",
   "@accountPrivacyPolicyBody": {
     "description": "Nội dung tóm tắt chính sách bảo mật hiển thị trong app"
+  },
+  "accountAdPrivacyOptions": "Tùy chọn quảng cáo",
+  "@accountAdPrivacyOptions": {
+    "description": "Dòng mở lại biểu mẫu đồng ý quảng cáo GDPR (EEA/UK)"
   },
   "accountCurrency": "Đơn vị tiền tệ",
   "@accountCurrency": {

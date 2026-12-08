@@ -224,10 +224,7 @@ class _CurrencySwitchDialogState extends ConsumerState<_CurrencySwitchDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
         TextButton(
           onPressed: () => Navigator.of(context).pop(const SymbolOnly()),
           child: Text(l10n.currencySwitchSymbolOnly),

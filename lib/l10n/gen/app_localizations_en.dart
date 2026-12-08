@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Vi Xanh';
+  String get appTitle => 'ViXanh';
 
   @override
   String get homeTitle => 'Overview';
@@ -22,6 +22,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeDark => 'Dark';
+
+  @override
+  String get themeColorGreen => 'Green';
+
+  @override
+  String get themeColorPink => 'Rose pink';
 
   @override
   String get language => 'Language';
@@ -899,6 +905,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountDarkMode => 'Dark mode';
 
   @override
+  String get accountThemeColor => 'Theme color';
+
+  @override
   String get accountMonthStart => 'Month starts on';
 
   @override
@@ -997,7 +1006,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountPrivacyPolicyBody =>
-      'Ví Xanh stores all your wallets, transactions, and notes 100% locally on your device.\n\n• No account required, no personal data collected.\n• No ads, no tracking, and no third-party data sharing.\n• Internet access is only used to fetch public reference exchange rates when switching currencies (no personal data is sent).\n• Backup files (.sqlite) remain completely under your control.';
+      'Ví Xanh stores all your wallets, transactions, and notes 100% locally on your device.\n\n• No account required; your financial data is never uploaded or shared.\n• Banner and interstitial ads are served via Google AdMob (Google\'s SDK may use your device\'s Advertising ID under Google\'s Privacy Policy).\n• Internet access is also used to fetch public reference exchange rates when switching currencies.\n• Backup files (.sqlite) remain completely under your control.';
+
+  @override
+  String get accountAdPrivacyOptions => 'Ad privacy options';
 
   @override
   String get accountCurrency => 'Currency';

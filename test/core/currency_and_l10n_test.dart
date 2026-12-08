@@ -28,14 +28,8 @@ void main() {
       expect(const Money(1250, currency: 'USD').format(), r'$12.50');
       expect(const Money(-505, currency: 'USD').format(), r'−$5.05');
       expect(const Money(0, currency: 'USD').format(), r'$0.00');
-      expect(
-        formatSigned(const Money(1250, currency: 'USD'), TransactionType.expense),
-        r'−$12.50',
-      );
-      expect(
-        formatSigned(const Money(1250, currency: 'USD'), TransactionType.income),
-        r'+$12.50',
-      );
+      expect(formatSigned(const Money(1250, currency: 'USD'), TransactionType.expense), r'−$12.50');
+      expect(formatSigned(const Money(1250, currency: 'USD'), TransactionType.income), r'+$12.50');
 
       expect(const Money(1250, currency: 'EUR').format(), '12,50\u00A0€');
       expect(const Money(-99, currency: 'EUR').format(), '−0,99\u00A0€');
@@ -126,11 +120,7 @@ void main() {
         'Food & Dining',
       );
       expect(
-        localizedCategoryNameById(
-          CategoryId(stableUuid('category:di_chuyen')),
-          'Di chuyển',
-          en,
-        ),
+        localizedCategoryNameById(CategoryId(stableUuid('category:di_chuyen')), 'Di chuyển', en),
         'Transport',
       );
     });

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/failure.dart';
 import '../../../core/result.dart';
 import '../../../services/key_value_store.dart';
+import '../../../theme/tokens.dart';
 import '../domain/app_preferences.dart';
 
 /// Đọc đồng bộ một lần trong bootstrap() (trước runApp), sau đó phục vụ từ cache.
@@ -11,6 +12,7 @@ final class SettingsRepository {
   SettingsRepository(this._store);
 
   static const kThemeMode = 'theme_mode';
+  static const kThemeColor = 'theme_color';
   static const kLocale = 'locale';
   static const kCurrencyCode = 'currency_code';
   static const kOnboardingCompleted = 'onboarding_completed';
@@ -21,6 +23,7 @@ final class SettingsRepository {
   /// Toàn bộ key được lưu — dùng làm allowList của shared_preferences.
   static const keys = {
     kThemeMode,
+    kThemeColor,
     kLocale,
     kCurrencyCode,
     kOnboardingCompleted,
@@ -42,6 +45,8 @@ final class SettingsRepository {
     final day = _store.getInt(kMonthStartDay);
     _cached = AppPreferences(
       themeMode: ThemeMode.values.asNameMap()[_store.getString(kThemeMode)] ?? defaults.themeMode,
+      themeColor:
+          AppThemeColor.values.asNameMap()[_store.getString(kThemeColor)] ?? defaults.themeColor,
       localeCode: AppPreferences.supportedLocaleCodes.contains(locale) ? locale : null,
       currencyCode: currency != null && AppPreferences.isSupportedCurrency(currency)
           ? currency
@@ -60,6 +65,7 @@ final class SettingsRepository {
   Future<Result<void>> save(AppPreferences prefs) async {
     final result = await guardAsync<void>(() async {
       await _store.setString(kThemeMode, prefs.themeMode.name);
+      await _store.setString(kThemeColor, prefs.themeColor.name);
       if (prefs.localeCode case final code?) {
         await _store.setString(kLocale, code);
       } else {

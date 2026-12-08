@@ -82,32 +82,41 @@
       <h2>1. Dữ liệu chúng tôi KHÔNG thu thập</h2>
       <ul>
         <li>Chúng tôi <strong>không</strong> yêu cầu đăng ký tài khoản và <strong>không</strong> thu thập họ tên, email, số điện thoại hay thông tin định danh cá nhân.</li>
-        <li>Mọi thông tin ví, số dư, giao dịch, danh mục và ghi chú được lưu hoàn toàn trong cơ sở dữ liệu cục bộ (SQLite) ngay trên thiết bị của bạn.</li>
-        <li>Ứng dụng <strong>không</strong> chứa quảng cáo, không theo dõi hành vi (analytics/tracking) và không chia sẻ dữ liệu với bên thứ ba.</li>
+        <li>Mọi thông tin ví, số dư, giao dịch, danh mục và ghi chú được lưu hoàn toàn trong cơ sở dữ liệu cục bộ (SQLite) ngay trên thiết bị của bạn và không bao giờ gửi lên máy chủ của chúng tôi.</li>
       </ul>
 
-      <h2>2. Quyền truy cập Internet</h2>
+      <h2>2. Quảng cáo (Google AdMob)</h2>
       <p>
-        Ứng dụng chỉ sử dụng kết nối Internet khi bạn chủ động chuyển đổi đơn vị tiền tệ để tải
-        tỷ giá tham khảo công khai từ <code>open.er-api.com</code>. Yêu cầu này không gửi kèm bất kỳ
-        dữ liệu cá nhân hay dữ liệu giao dịch nào của bạn. Tỷ giá sau khi tải được lưu cục bộ để
-        dùng khi ngoại tuyến.
+        Ứng dụng hiển thị quảng cáo (biểu ngữ và quảng cáo xen kẽ) thông qua <strong>Google AdMob</strong> để duy trì và
+        phát triển miễn phí. SDK của Google có thể thu thập mã định danh quảng cáo của thiết bị
+        (Advertising ID) và dữ liệu thiết bị cơ bản để phân phối quảng cáo theo
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Chính sách quyền riêng tư của Google</a>.
+        Dữ liệu tài chính cá nhân của bạn trong Ví Xanh không bao giờ được chia sẻ với nhà quảng cáo.
+        Người dùng tại khu vực EEA/UK có thể điều chỉnh lựa chọn đồng ý quảng cáo bất cứ lúc nào trong
+        mục <strong>Tài khoản → Tùy chọn quảng cáo</strong>.
       </p>
 
-      <h2>3. Sao lưu &amp; Khôi phục</h2>
+      <h2>3. Quyền truy cập Internet</h2>
+      <p>
+        Ngoài việc tải quảng cáo qua Google AdMob, kết nối Internet chỉ được sử dụng khi bạn
+        chủ động chuyển đổi đơn vị tiền tệ để tải tỷ giá tham khảo công khai từ <code>open.er-api.com</code>.
+        Yêu cầu này không gửi kèm bất kỳ dữ liệu cá nhân hay dữ liệu giao dịch nào của bạn.
+      </p>
+
+      <h2>4. Sao lưu &amp; Khôi phục</h2>
       <p>
         Khi bạn chọn <strong>Sao lưu</strong>, ứng dụng xuất cơ sở dữ liệu thành tệp <code>.sqlite</code>
         để bạn tự lưu vào thiết bị hoặc chia sẻ sang dịch vụ lưu trữ cá nhân (Google Drive, iCloud, Zalo...).
         Việc bảo quản tệp sao lưu hoàn toàn thuộc quyền kiểm soát của bạn.
       </p>
 
-      <h2>4. Xóa dữ liệu</h2>
+      <h2>5. Xóa dữ liệu</h2>
       <p>
         Bạn có toàn quyền xóa từng giao dịch, ví hoặc xóa toàn bộ dữ liệu bất cứ lúc nào bằng cách
         xóa dữ liệu ứng dụng trong cài đặt hệ điều hành hoặc gỡ cài đặt ứng dụng.
       </p>
 
-      <h2>5. Liên hệ</h2>
+      <h2>6. Liên hệ</h2>
       <p>
         Nếu có câu hỏi về chính sách bảo mật, vui lòng liên hệ qua trang hỗ trợ của nhà phát triển
         trên Google Play Store.
@@ -127,31 +136,40 @@
       <h2>1. Data We Do NOT Collect</h2>
       <ul>
         <li>We do <strong>not</strong> require an account and do <strong>not</strong> collect your name, email, phone number, or any personally identifiable information.</li>
-        <li>All wallets, balances, transactions, categories, and notes are stored strictly locally in an on-device SQLite database.</li>
-        <li>The app contains <strong>no</strong> ads, no third-party analytics/tracking SDKs, and never shares or sells user data.</li>
+        <li>All wallets, balances, transactions, categories, and notes are stored strictly locally in an on-device SQLite database and are never uploaded to our servers.</li>
       </ul>
 
-      <h2>2. Internet Permission</h2>
+      <h2>2. Advertising (Google AdMob)</h2>
       <p>
-        Internet access is used solely when you switch currencies in Settings to fetch public
-        reference exchange rates from <code>open.er-api.com</code>. No personal or transaction data
-        is transmitted with this request. Fetched rates are cached locally for offline use.
+        The app displays banner and interstitial ads via <strong>Google AdMob</strong> to keep the app free. The Google
+        Mobile Ads SDK may collect your device's Advertising ID and basic device identifiers to serve
+        ads in accordance with
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a>.
+        Your personal financial records in Ví Xanh are never shared with advertisers. Users in the
+        EEA/UK can update their ad consent preferences anytime under <strong>Account → Ad privacy options</strong>.
       </p>
 
-      <h2>3. Backup &amp; Restore</h2>
+      <h2>3. Internet Permission</h2>
+      <p>
+        Besides loading ads via Google AdMob, Internet access is used only when you switch
+        currencies in Settings to fetch public reference exchange rates from <code>open.er-api.com</code>.
+        No personal or transaction data is transmitted with this request.
+      </p>
+
+      <h2>4. Backup &amp; Restore</h2>
       <p>
         When you tap <strong>Back up</strong>, the app exports your local database to a <code>.sqlite</code>
         file so you can save it to your device or share it to your own storage service (e.g. Google Drive,
         iCloud). You remain in full control of your backup files.
       </p>
 
-      <h2>4. Data Deletion</h2>
+      <h2>5. Data Deletion</h2>
       <p>
         You can delete individual records inside the app or remove all data at any time by clearing
         app storage in your device settings or uninstalling the app.
       </p>
 
-      <h2>5. Contact</h2>
+      <h2>6. Contact</h2>
       <p>
         If you have questions about this Privacy Policy, please reach out via the developer contact
         information listed on the Google Play Store.

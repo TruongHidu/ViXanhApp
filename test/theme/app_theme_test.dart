@@ -33,7 +33,12 @@ void main() {
     expect(a.lerp(b, 1).balanceLarge.color, b.balanceLarge.color);
   });
 
-  for (final (name, theme) in [('sáng', AppTheme.light()), ('tối', AppTheme.dark())]) {
+  for (final (name, theme) in [
+    ('xanh sáng', AppTheme.light()),
+    ('xanh tối', AppTheme.dark()),
+    ('hồng sáng', AppTheme.light(AppThemeColor.pink)),
+    ('hồng tối', AppTheme.dark(AppThemeColor.pink)),
+  ]) {
     group('ThemeData $name', () {
       test('dùng Be Vietnam Pro cho mọi style chữ', () {
         expect(theme.textTheme.bodyLarge!.fontFamily, appFontFamily);

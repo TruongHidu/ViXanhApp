@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,9 +10,11 @@ import '../../../core/currency.dart';
 import '../../../core/result.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../../routing/routes.dart';
+import '../../../services/ad_service.dart';
 import '../../../services/app_info_service.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/tokens.dart';
+import '../../../theme/widgets/adaptive_banner_slot.dart';
 import '../../backup/presentation/backup_notifier.dart';
 import '../../backup/presentation/widgets/restore_flow.dart';
 import '../../wallets/data/wallet_repository.dart';
@@ -55,6 +59,7 @@ class AccountScreen extends ConsumerWidget {
             const _AppearanceGroup(),
             const _DataGroup(),
             const _OtherGroup(),
+            const AdaptiveBannerSlot(),
           ],
         ),
       ),
@@ -402,6 +407,10 @@ class _AppearanceGroup extends ConsumerWidget {
       (ThemeMode.light, l10n.themeLight),
       (ThemeMode.dark, l10n.themeDark),
     ];
+    final themeColorOptions = [
+      (AppThemeColor.green, l10n.themeColorGreen),
+      (AppThemeColor.pink, l10n.themeColorPink),
+    ];
     final languageOptions = [
       (null, l10n.languageSystem),
       ('vi', l10n.languageVi),
@@ -430,6 +439,33 @@ class _AppearanceGroup extends ConsumerWidget {
             );
             if (picked != null && context.mounted) {
               await _apply(context, notifier.setThemeMode(picked.$1));
+            }
+          },
+        ),
+        _LinkRow(
+          icon: Icons.palette_outlined,
+          label: l10n.accountThemeColor,
+          value: labelOf(themeColorOptions, prefs.themeColor),
+          onTap: () async {
+            final picked = await _pick(
+              context,
+              l10n.accountThemeColor,
+              themeColorOptions,
+              prefs.themeColor,
+              secondaryBuilder: (sheetContext, color) => ExcludeSemantics(
+                child: Container(
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: AppPalette.previewColor(color, Theme.of(sheetContext).brightness),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: sheetContext.appColors.divider),
+                  ),
+                ),
+              ),
+            );
+            if (picked != null && context.mounted) {
+              await _apply(context, notifier.setThemeColor(picked.$1));
             }
           },
         ),
@@ -502,17 +538,34 @@ class _AppearanceGroup extends ConsumerWidget {
     if (!context.mounted) return;
     if (!hasData) {
       await conversion.updateWalletCurrenciesOnly(to.code);
-      if (context.mounted) await _apply(context, prefsNotifier.setCurrency(to.code));
+      if (context.mounted) {
+        final saved = await prefsNotifier.setCurrency(to.code);
+        if (!context.mounted) return;
+        if (saved.isOk) {
+          unawaited(ref.read(adServiceProvider).showInterstitialIfReady());
+        } else {
+          messenger.showSnackBar(SnackBar(content: Text(l10n.settingsSaveFailed)));
+        }
+      }
       return;
     }
 
+    unawaited(ref.read(adServiceProvider).preloadInterstitial());
     final decision = await showCurrencySwitchDialog(context, from: from, to: to);
     if (decision == null || !context.mounted) return;
 
     switch (decision) {
       case SymbolOnly():
         await conversion.updateWalletCurrenciesOnly(to.code);
-        if (context.mounted) await _apply(context, prefsNotifier.setCurrency(to.code));
+        if (context.mounted) {
+          final saved = await prefsNotifier.setCurrency(to.code);
+          if (!context.mounted) return;
+          if (saved.isOk) {
+            unawaited(ref.read(adServiceProvider).showInterstitialIfReady());
+          } else {
+            messenger.showSnackBar(SnackBar(content: Text(l10n.settingsSaveFailed)));
+          }
+        }
       case ConvertWithRate(:final rateFromTo):
         final converted = await conversion.convertAll(from: from, to: to, rateFromTo: rateFromTo);
         if (!context.mounted) return;
@@ -535,6 +588,9 @@ class _AppearanceGroup extends ConsumerWidget {
               ),
             ),
           );
+        if (saved.isOk) {
+          unawaited(ref.read(adServiceProvider).showInterstitialIfReady());
+        }
     }
   }
 }
@@ -547,59 +603,60 @@ Future<(T,)?> _pick<T>(
   List<(T, String)> options,
   T current, {
   String? note,
-}) =>
-    showModalBottomSheet<(T,)>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (sheetContext) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: options.length > 6 ? 0.6 : 0.4,
-        minChildSize: 0.3,
-        maxChildSize: 0.9,
-        builder: (_, controller) => ListView(
-          controller: controller,
-          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screenGutter,
-                0,
-                AppSpacing.screenGutter,
-                AppSpacing.sm,
+  Widget Function(BuildContext context, T value)? secondaryBuilder,
+}) => showModalBottomSheet<(T,)>(
+  context: context,
+  showDragHandle: true,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (sheetContext) => DraggableScrollableSheet(
+    expand: false,
+    initialChildSize: options.length > 6 ? 0.6 : 0.4,
+    minChildSize: 0.3,
+    maxChildSize: 0.9,
+    builder: (_, controller) => ListView(
+      controller: controller,
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenGutter,
+            0,
+            AppSpacing.screenGutter,
+            AppSpacing.sm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(title, style: Theme.of(sheetContext).textTheme.titleMedium),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(title, style: Theme.of(sheetContext).textTheme.titleMedium),
-                  ),
-                  if (note != null) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      note,
-                      style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
-                        color: sheetContext.appColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            for (final (i, option) in options.indexed)
-              RadioListTile<int>(
-                value: i,
-                groupValue: options.indexWhere((o) => o.$1 == current),
-                title: Text(option.$2),
-                contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenGutter),
-                onChanged: (_) => Navigator.of(sheetContext).pop((option.$1,)),
-              ),
-          ],
+              if (note != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  note,
+                  style: Theme.of(
+                    sheetContext,
+                  ).textTheme.bodySmall?.copyWith(color: sheetContext.appColors.textSecondary),
+                ),
+              ],
+            ],
+          ),
         ),
-      ),
-    );
+        for (final (i, option) in options.indexed)
+          RadioListTile<int>(
+            value: i,
+            groupValue: options.indexWhere((o) => o.$1 == current),
+            title: Text(option.$2),
+            secondary: secondaryBuilder?.call(sheetContext, option.$1),
+            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenGutter),
+            onChanged: (_) => Navigator.of(sheetContext).pop((option.$1,)),
+          ),
+      ],
+    ),
+  ),
+);
 
 class _SwitchRow extends StatelessWidget {
   const _SwitchRow({
@@ -718,6 +775,7 @@ class _DataGroup extends ConsumerWidget {
   Future<void> _backup(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
+    unawaited(ref.read(adServiceProvider).preloadInterstitial());
     final method = await showModalBottomSheet<_BackupMethod>(
       context: context,
       showDragHandle: true,
@@ -768,6 +826,7 @@ class _DataGroup extends ConsumerWidget {
         switch (result) {
           case Ok(value: true):
             messenger.showSnackBar(SnackBar(content: Text(l10n.accountBackupSavedToDevice)));
+            unawaited(ref.read(adServiceProvider).showInterstitialIfReady());
           case Ok(value: false):
             break;
           case Err():
@@ -778,6 +837,9 @@ class _DataGroup extends ConsumerWidget {
         messenger.showSnackBar(
           SnackBar(content: Text(result.isOk ? l10n.accountBackupDone : l10n.accountBackupFailed)),
         );
+        if (result case Ok(value: true)) {
+          unawaited(ref.read(adServiceProvider).showInterstitialIfReady());
+        }
     }
   }
 }
@@ -793,6 +855,7 @@ class _OtherGroup extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final version = ref.watch(appVersionProvider).value;
+    final showAdPrivacy = ref.watch(adPrivacyOptionsRequiredProvider).value ?? false;
     return _Group(
       title: l10n.accountGroupOther,
       children: [
@@ -801,6 +864,12 @@ class _OtherGroup extends ConsumerWidget {
           label: l10n.accountPrivacyPolicy,
           onTap: () => _showPrivacyPolicy(context),
         ),
+        if (showAdPrivacy)
+          _LinkRow(
+            icon: Icons.tune_rounded,
+            label: l10n.accountAdPrivacyOptions,
+            onTap: () => ref.read(adServiceProvider).showPrivacyOptionsForm(),
+          ),
         _LinkRow(
           icon: Icons.info_outline_rounded,
           label: l10n.accountVersion,

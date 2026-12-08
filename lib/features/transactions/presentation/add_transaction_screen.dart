@@ -523,10 +523,7 @@ class _AmountDisplay extends StatelessWidget {
             children: [
               Icon(icon, color: color, size: 28),
               const SizedBox(width: 6),
-              if (currency.symbolBefore) ...[
-                symbolText,
-                const SizedBox(width: 4),
-              ],
+              if (currency.symbolBefore) ...[symbolText, const SizedBox(width: 4)],
               Flexible(
                 child: Text(
                   displayNumber,
@@ -873,10 +870,7 @@ class _DetailRow extends StatelessWidget {
             children: [
               Icon(icon, size: 22, color: colors.textSecondary),
               const SizedBox(width: AppSpacing.md),
-              Text(
-                label,
-                style: theme.textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
-              ),
+              Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: colors.textSecondary)),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
@@ -895,11 +889,7 @@ class _DetailRow extends StatelessWidget {
 }
 
 class _NoteRow extends StatelessWidget {
-  const _NoteRow({
-    required this.controller,
-    required this.focusNode,
-    required this.onChanged,
-  });
+  const _NoteRow({required this.controller, required this.focusNode, required this.onChanged});
 
   final TextEditingController controller;
   final FocusNode focusNode;

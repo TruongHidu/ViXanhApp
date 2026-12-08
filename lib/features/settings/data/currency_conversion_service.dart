@@ -75,10 +75,7 @@ final class CurrencyConversionService {
             rateFromTo: rateFromTo,
           );
           await (_db.update(_db.wallets)..where((t) => t.id.equalsValue(w.id))).write(
-            WalletsCompanion(
-              initialBalance: Value(nextBalance),
-              currency: Value(to.code),
-            ),
+            WalletsCompanion(initialBalance: Value(nextBalance), currency: Value(to.code)),
           );
         }
 

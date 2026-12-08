@@ -6,6 +6,7 @@ import 'package:vi_xanh_app/core/result.dart';
 import 'package:vi_xanh_app/features/settings/data/settings_repository.dart';
 import 'package:vi_xanh_app/features/settings/domain/app_preferences.dart';
 import 'package:vi_xanh_app/features/settings/presentation/settings_notifier.dart';
+import 'package:vi_xanh_app/theme/tokens.dart';
 
 import '../../fakes/fakes.dart';
 
@@ -54,19 +55,30 @@ void main() {
 
   test('các setter còn lại cập nhật state và kho', () async {
     await notifier().setThemeMode(ThemeMode.dark);
+    await notifier().setThemeColor(AppThemeColor.pink);
     await notifier().setOnboardingCompleted(true);
     await notifier().setHideBalance(true);
     expect(
       state(),
-      const AppPreferences(themeMode: ThemeMode.dark, onboardingCompleted: true, hideBalance: true),
+      const AppPreferences(
+        themeMode: ThemeMode.dark,
+        themeColor: AppThemeColor.pink,
+        onboardingCompleted: true,
+        hideBalance: true,
+      ),
     );
     expect(store.values['theme_mode'], 'dark');
+    expect(store.values['theme_color'], 'pink');
   });
 
   test('ghi thất bại → state được hoàn tác', () async {
     store.failWrites = true;
-    final result = await notifier().setThemeMode(ThemeMode.dark);
-    expect(result.isOk, isFalse);
+    final modeResult = await notifier().setThemeMode(ThemeMode.dark);
+    expect(modeResult.isOk, isFalse);
     expect(state().themeMode, ThemeMode.system);
+
+    final colorResult = await notifier().setThemeColor(AppThemeColor.pink);
+    expect(colorResult.isOk, isFalse);
+    expect(state().themeColor, AppThemeColor.green);
   });
 }

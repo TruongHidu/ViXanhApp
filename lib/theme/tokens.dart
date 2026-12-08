@@ -5,6 +5,9 @@ import '../core/enums.dart';
 /// Design tokens — nguồn DUY NHẤT cho màu, khoảng cách, bo góc, kích thước.
 /// Widget không viết mã màu trực tiếp; đọc qua `Theme.of(context)` / `context.appColors`.
 
+/// Chủ đề màu sắc toàn ứng dụng, độc lập với chế độ sáng/tối ([ThemeMode]).
+enum AppThemeColor { green, pink }
+
 /// Bảng màu thô cho một chế độ sáng/tối.
 ///
 /// Màu gốc (`income`, `expense`, ...) dùng cho icon, nền, biểu đồ. Biến thể `*Text` đậm hơn
@@ -130,6 +133,78 @@ final class AppPalette {
     transferBg: Color(0xFF2D373E),
     transferText: Color(0xFF8FB0DE),
   );
+
+  /// Bảng màu Hồng phấn (Dusty Rose) chế độ sáng — đã kiểm chuẩn WCAG AA.
+  static const pinkLight = AppPalette._(
+    brightness: Brightness.light,
+    primary: Color(0xFFB24D70),
+    onPrimary: Color(0xFFFFFFFF),
+    primaryContainer: Color(0xFFFBE8EE),
+    onPrimaryContainer: Color(0xFF5E1F36),
+    primaryText: Color(0xFF9C3C5E),
+    background: Color(0xFFFAF5F7),
+    card: Color(0xFFFFFFFF),
+    surfaceAlt: Color(0xFFF3EBEF),
+    textPrimary: Color(0xFF2B1F25),
+    textSecondary: Color(0xFF68555F),
+    textMuted: Color(0xFFA6959E),
+    divider: Color(0xFFEADEE3),
+    income: Color(0xFF2E8B6A),
+    incomeBg: Color(0xFFE3F4EC),
+    incomeText: Color(0xFF246D52),
+    expense: Color(0xFFC9523E),
+    expenseBg: Color(0xFFFCE6E1),
+    expenseText: Color(0xFFA63B2A),
+    onExpense: Color(0xFFFFFFFF),
+    warning: Color(0xFFD49A35),
+    warningBg: Color(0xFFFCF0D8),
+    warningText: Color(0xFF855E10),
+    transfer: Color(0xFF5A7BB5),
+    transferBg: Color(0xFFE7EEF8),
+    transferText: Color(0xFF416196),
+  );
+
+  /// Bảng màu Hồng phấn (Rose Blossom) chế độ tối — đã kiểm chuẩn WCAG AA.
+  static const pinkDark = AppPalette._(
+    brightness: Brightness.dark,
+    primary: Color(0xFFE89AB4),
+    onPrimary: Color(0xFF3D1223),
+    primaryContainer: Color(0xFF3D2731),
+    onPrimaryContainer: Color(0xFFFCDCE7),
+    primaryText: Color(0xFFE89AB4),
+    background: Color(0xFF161215),
+    card: Color(0xFF201A1E),
+    surfaceAlt: Color(0xFF2A2227),
+    textPrimary: Color(0xFFF0E6EB),
+    textSecondary: Color(0xFFB8A6AF),
+    textMuted: Color(0xFF7D6D75),
+    divider: Color(0xFF362B31),
+    income: Color(0xFF6FCF9F),
+    incomeBg: Color(0xFF253B32),
+    incomeText: Color(0xFF6FCF9F),
+    expense: Color(0xFFF28B7D),
+    expenseBg: Color(0xFF422A28),
+    expenseText: Color(0xFFF28B7D),
+    onExpense: Color(0xFF3D120E),
+    warning: Color(0xFFE8BE6A),
+    warningBg: Color(0xFF3E3524),
+    warningText: Color(0xFFE8BE6A),
+    transfer: Color(0xFF8FB0DE),
+    transferBg: Color(0xFF2A3342),
+    transferText: Color(0xFF8FB0DE),
+  );
+
+  /// Trả về bảng màu ứng với [color] và [brightness].
+  static AppPalette of(AppThemeColor color, Brightness brightness) => switch ((color, brightness)) {
+    (AppThemeColor.green, Brightness.light) => light,
+    (AppThemeColor.green, Brightness.dark) => dark,
+    (AppThemeColor.pink, Brightness.light) => pinkLight,
+    (AppThemeColor.pink, Brightness.dark) => pinkDark,
+  };
+
+  /// Màu đại diện (swatch) của [color] theo [brightness] để hiển thị trong bộ chọn chủ đề.
+  static Color previewColor(AppThemeColor color, Brightness brightness) =>
+      of(color, brightness).primary;
 }
 
 /// Lưới 8px.
